@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}PUV Fare Tracker{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">PUV Fare Tracker</a>
+      <nav class="nav">
+        <a href="/" class="{{ 'active' if request.path == '/' else '' }}">Home</a>
+        <a href="/stops" class="{{ 'active' if request.path == '/stops' else '' }}">Stops</a>
+        <a href="/connections" class="{{ 'active' if request.path == '/connections' else '' }}">Connections</a>
+        <a href="/routes" class="{{ 'active' if request.path == '/routes' else '' }}">Routes</a>
+        <a href="/fare" class="{{ 'active' if request.path == '/fare' else '' }}">Fare Calculator</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="message" class="message" role="status" hidden></div>
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
