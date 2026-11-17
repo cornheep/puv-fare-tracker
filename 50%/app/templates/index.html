@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>PUV Fare Tracker</h1>
+<p>A small system for managing public utility vehicle stops and routes and estimating fares.</p>
+
+<div class="card-grid">
+  <a class="card" href="/stops">
+    <h2>Stops</h2>
+    <p>Add, view, edit, and delete stops.</p>
+  </a>
+  <a class="card" href="/connections">
+    <h2>Connections</h2>
+    <p>Set the distance in kilometers between two stops.</p>
+  </a>
+  <a class="card" href="/routes">
+    <h2>Routes</h2>
+    <p>Build routes from stops in a specific order.</p>
+  </a>
+  <a class="card" href="/fare">
+    <h2>Fare Calculator</h2>
+    <p>Estimate the fare for a route and passenger category.</p>
+  </a>
+</div>
+
+<p class="note">Fare rates used by this project are illustrative sample values, not official transportation fare rates.</p>
+{% endblock %}

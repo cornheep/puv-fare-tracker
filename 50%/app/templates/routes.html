@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Routes - PUV Fare Tracker{% endblock %}
+{% block content %}
+<h1>Routes</h1>
+<p class="note">A route is an ordered list of at least two stops. Each pair of neighboring stops needs a connection to calculate a fare.</p>
+
+<section class="panel">
+  <h2 id="form-title">Create a route</h2>
+  <form id="route-form" novalidate>
+    <input type="hidden" id="route-id">
+
+    <label for="route-name">Route name</label>
+    <input type="text" id="route-name" maxlength="100" required>
+
+    <label for="route-description">Description (optional)</label>
+    <input type="text" id="route-description" maxlength="255">
+
+    <label for="stop-picker">Stops, in order</label>
+    <div class="picker-row">
+      <select id="stop-picker"></select>
+      <button type="button" id="add-stop-button" class="secondary">Add to route</button>
+    </div>
+    <p id="selected-hint" class="note">No stops selected yet.</p>
+    <ol id="selected-stops" class="selected-list"></ol>
+
+    <div class="button-row">
+      <button type="submit" id="save-button">Create route</button>
+      <button type="button" id="cancel-button" class="secondary" hidden>Cancel edit</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>All routes</h2>
+  <p id="empty-note" class="note" hidden>No routes yet. Create one above.</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Route</th>
+          <th>Stops in order</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="routes-body"></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/routes.js') }}"></script>
+{% endblock %}
