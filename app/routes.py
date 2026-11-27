@@ -270,6 +270,11 @@ def fare_page():
     return render_template("fare.html")
 
 
+@pages.route("/about")
+def about_page():
+    return render_template("about.html")
+
+
 @api.route("/status")
 def status():
     edge_count = sum(len(neighbors) for neighbors in graph.adjacency.values()) // 2

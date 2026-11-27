@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}About - PUV Fare Tracker{% endblock %}
+{% block content %}
+<h1 class="mb-2 mt-2 text-2xl font-bold text-slate-900">About Estribo</h1>
+<p class="mb-6 text-sm text-slate-600">A tool for organizing public utility vehicle stops and routes, and estimating fares across a journey.</p>
+
+<section class="mb-4 rounded-lg bg-white p-4 shadow-sm">
+  <h2 class="mb-2 text-lg font-semibold">How it works</h2>
+  <p class="text-slate-700">Add stops to the network, record the distance between connected stops, then arrange stops in travel order to create a route. The fare calculator uses those distances to estimate a fare for the selected passenger category.</p>
+</section>
+
+<section class="mb-4 rounded-lg bg-white p-4 shadow-sm">
+  <h2 class="mb-2 text-lg font-semibold">About fare estimates</h2>
+  <p class="text-slate-700">Fare rates in this project are illustrative sample values for demonstration only. They are not official transportation fare rates and should not be used as a source for actual fares.</p>
+</section>
+{% endblock %}
