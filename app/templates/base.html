@@ -4,24 +4,64 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}PUV Fare Tracker{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='dist/output.css') }}">
 </head>
-<body>
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="/">PUV Fare Tracker</a>
-      <nav class="nav">
-        <a href="/" class="{{ 'active' if request.path == '/' else '' }}">Home</a>
-        <a href="/stops" class="{{ 'active' if request.path == '/stops' else '' }}">Stops</a>
-        <a href="/connections" class="{{ 'active' if request.path == '/connections' else '' }}">Connections</a>
-        <a href="/routes" class="{{ 'active' if request.path == '/routes' else '' }}">Routes</a>
-        <a href="/fare" class="{{ 'active' if request.path == '/fare' else '' }}">Fare Calculator</a>
+<body class="min-h-screen font-sans leading-normal text-charcoal">
+  
+  <header class="absolute top-0 z-50 w-full border-b border-white/10 bg-obsidian/20 text-white">
+
+    <div class="mx-auto flex max-w-240 items-center justify-between gap-2 px-4 py-3 max-[760px]:h-16">
+
+      <a class="text-xl font-bold text-white no-underline" href="/">ESTRIBO</a>
+
+      <button
+        id="nav-toggle"
+        type="button"
+        class="hidden max-[760px]:flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-md transition hover:bg-white/20"
+        aria-controls="mobile-nav"
+        aria-expanded="false"
+        aria-label="Open navigation">
+        <span class="block h-0.5 w-6 rounded bg-white transition-all duration-300"></span>
+        <span class="block h-0.5 w-6 rounded bg-white transition-all duration-300"></span>
+        <span class="block h-0.5 w-6 rounded bg-white transition-all duration-300"></span>
+      </button>
+
+      <nav class="flex flex-wrap gap-1 max-[760px]:hidden" aria-label="Primary navigation">
+        <a href="/" class="rounded-md px-3 py-1.5 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/' else '' }}">Home</a>
+        <a href="/stops" class="rounded-md px-3 py-1.5 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/stops' else '' }}">Stops</a>
+        <a href="/connections" class="rounded-md px-3 py-1.5 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/connections' else '' }}">Connections</a>
+        <a href="/routes" class="rounded-md px-3 py-1.5 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/routes' else '' }}">Routes</a>
+        <a href="/fare" class="rounded-md px-3 py-1.5 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/fare' else '' }}">Fare Calculator</a>
       </nav>
+
+      <nav
+        id="mobile-nav"
+        class="fixed right-0 top-0 z-[60] hidden h-dvh w-[min(18rem,85vw)] translate-x-full border-l border-white/10 bg-obsidian/95 px-5 pt-20 shadow-2xl backdrop-blur-xl transition-transform duration-300 ease-in-out max-[760px]:block"
+        aria-label="Mobile navigation"
+        aria-hidden="true">
+        <a href="/" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/' else '' }}">Home</a>
+        <a href="/stops" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/stops' else '' }}">Stops</a>
+        <a href="/connections" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/connections' else '' }}">Connections</a>
+        <a href="/routes" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/routes' else '' }}">Routes</a>
+        <a href="/fare" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/fare' else '' }}">Fare Calculator</a>
+      </nav>
+
+      <button
+        id="nav-backdrop"
+        type="button"
+        class="fixed inset-0 z-[55] hidden bg-black/45"
+        aria-label="Close navigation"></button>
+
+      <button
+        id="nav-close"
+        type="button"
+        class="fixed right-4 top-3 z-[70] hidden h-11 w-11 items-center justify-center rounded-md text-3xl leading-none text-white transition hover:bg-white/20"
+        aria-label="Close navigation">&times;</button>
     </div>
   </header>
 
-  <main class="container">
-    <div id="message" class="message" role="status" hidden></div>
+  <main class="{% block main_class %}mx-auto max-w-240 p-4{% endblock %}">
+    <div id="message" class="mb-4 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-green-900" role="status" hidden></div>
     {% block content %}{% endblock %}
   </main>
 

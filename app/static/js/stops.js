@@ -11,9 +11,7 @@ const emptyNote = document.getElementById("empty-note");
 function makeCell(text, className = "") {
   const cell = document.createElement("td");
   cell.textContent = text;
-  if (className) {
-    cell.className = className;
-  }
+  cell.className = `border-b border-slate-200 px-2 py-2 align-top ${className}`.trim();
   return cell;
 }
 
@@ -21,7 +19,7 @@ function makeButton(label, className, onClick) {
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = label;
-  button.className = className;
+  button.className = `${className} cursor-pointer`;
   button.addEventListener("click", onClick);
   return button;
 }
@@ -58,9 +56,9 @@ function renderStops(stops) {
     row.appendChild(makeCell(stop.connection_count));
 
     const actions = document.createElement("td");
-    actions.className = "actions";
-    actions.appendChild(makeButton("Edit", "small secondary", () => startEdit(stop)));
-    actions.appendChild(makeButton("Delete", "small danger", () => deleteStop(stop)));
+    actions.className = "whitespace-nowrap space-x-1 border-b border-slate-200 px-2 py-2 align-top";
+    actions.appendChild(makeButton("Edit", "rounded-md bg-slate-500 px-2.5 py-1.5 text-sm text-white hover:bg-slate-600", () => startEdit(stop)));
+    actions.appendChild(makeButton("Delete", "rounded-md bg-red-700 px-2.5 py-1.5 text-sm text-white hover:bg-red-800", () => deleteStop(stop)));
     row.appendChild(actions);
 
     tableBody.appendChild(row);

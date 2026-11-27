@@ -18,6 +18,7 @@ let selectedStopIds = [];
 function makeCell(text) {
   const cell = document.createElement("td");
   cell.textContent = text;
+  cell.className = "border-b border-slate-200 px-2 py-2 align-top";
   return cell;
 }
 
@@ -25,7 +26,7 @@ function makeButton(label, className, onClick) {
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = label;
-  button.className = className;
+  button.className = `${className} cursor-pointer`;
   button.addEventListener("click", onClick);
   return button;
 }
@@ -77,18 +78,18 @@ function renderSelected() {
     const item = document.createElement("li");
 
     const label = document.createElement("span");
-    label.className = "stop-label";
+    label.className = "min-w-[140px] flex-1";
     label.textContent = index + 1 + ". " + stopName(stopId);
     item.appendChild(label);
 
-    const up = makeButton("Up", "small secondary", () => moveStop(index, -1));
+    const up = makeButton("Up", "rounded-md bg-slate-500 px-2.5 py-1.5 text-sm text-white hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-50", () => moveStop(index, -1));
     up.disabled = index === 0;
-    const down = makeButton("Down", "small secondary", () => moveStop(index, 1));
+    const down = makeButton("Down", "rounded-md bg-slate-500 px-2.5 py-1.5 text-sm text-white hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-50", () => moveStop(index, 1));
     down.disabled = index === selectedStopIds.length - 1;
     item.appendChild(up);
     item.appendChild(down);
-    item.appendChild(makeButton("Remove", "small danger", () => removeStop(index)));
-
+    item.appendChild(makeButton("Remove", "rounded-md bg-red-700 px-2.5 py-1.5 text-sm text-white hover:bg-red-800", () => removeStop(index)));
+    item.className = "mb-1 flex flex-wrap items-center gap-1.5 rounded-md bg-slate-100 px-2 py-1.5";
     selectedList.appendChild(item);
   });
 
@@ -130,7 +131,7 @@ function renderRoutes(routes) {
     const nameCell = makeCell(route.name);
     if (route.description) {
       const description = document.createElement("div");
-      description.className = "note";
+      description.className = "text-sm text-slate-600";
       description.textContent = route.description;
       nameCell.appendChild(description);
     }
@@ -139,16 +140,16 @@ function renderRoutes(routes) {
     const stopsCell = makeCell(route.stops.map((stop) => stop.name).join(" \u2192 "));
     if (route.unconnected_pairs.length > 0) {
       const warning = document.createElement("div");
-      warning.className = "warning";
+      warning.className = "mt-1 rounded-md bg-amber-50 px-2 py-1 text-sm text-amber-900";
       warning.textContent = "No connection yet: " + route.unconnected_pairs.join("; ");
       stopsCell.appendChild(warning);
     }
     row.appendChild(stopsCell);
 
     const actions = document.createElement("td");
-    actions.className = "actions";
-    actions.appendChild(makeButton("Edit", "small secondary", () => startEdit(route)));
-    actions.appendChild(makeButton("Delete", "small danger", () => deleteRoute(route)));
+    actions.className = "whitespace-nowrap space-x-1 border-b border-slate-200 px-2 py-2 align-top";
+    actions.appendChild(makeButton("Edit", "rounded-md bg-slate-500 px-2.5 py-1.5 text-sm text-white hover:bg-slate-600", () => startEdit(route)));
+    actions.appendChild(makeButton("Delete", "rounded-md bg-red-700 px-2.5 py-1.5 text-sm text-white hover:bg-red-800", () => deleteRoute(route)));
     row.appendChild(actions);
 
     tableBody.appendChild(row);

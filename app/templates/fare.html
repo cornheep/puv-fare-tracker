@@ -1,48 +1,48 @@
 {% extends "base.html" %}
 {% block title %}Fare Calculator - PUV Fare Tracker{% endblock %}
 {% block content %}
-<h1>Fare Calculator</h1>
-<p class="note" id="rate-note">Sample rates for demonstration only. These are not official transportation fare rates.</p>
+<h1 class="mb-2 mt-2 text-2xl font-bold text-slate-900">Fare Calculator</h1>
+<p class="text-sm text-slate-600" id="rate-note">Sample rates for demonstration only. These are not official transportation fare rates.</p>
 
-<section class="panel">
+<section class="mb-4 rounded-lg bg-white p-4 shadow-sm">
   <form id="fare-form" novalidate>
-    <label for="route-select">Route</label>
-    <select id="route-select" required></select>
+    <label class="mb-1 mt-3 block font-semibold" for="route-select">Route</label>
+    <select class="w-full rounded-md border border-slate-300 bg-white p-2.5 text-base" id="route-select" required></select>
 
-    <label for="category-select">Passenger category</label>
-    <select id="category-select" required></select>
+    <label class="mb-1 mt-3 block font-semibold" for="category-select">Passenger category</label>
+    <select class="w-full rounded-md border border-slate-300 bg-white p-2.5 text-base" id="category-select" required></select>
 
-    <div class="button-row">
-      <button type="submit">Calculate fare</button>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <button class="cursor-pointer rounded-md bg-[#1f3a93] px-4 py-2.5 text-base text-white transition hover:bg-[#162b6e] disabled:cursor-not-allowed disabled:opacity-50" type="submit">Calculate fare</button>
     </div>
   </form>
 </section>
 
-<section class="panel" id="result-panel" hidden>
-  <h2>Fare breakdown</h2>
+<section class="mb-4 rounded-lg bg-white p-4 shadow-sm" id="result-panel" hidden>
+  <h2 class="mb-2 text-lg font-semibold">Fare breakdown</h2>
   <p id="result-route"></p>
 
-  <div class="table-wrap">
+  <div class="overflow-x-auto">
     <table>
       <thead>
         <tr>
-          <th>From</th>
-          <th>To</th>
-          <th>Distance (km)</th>
+          <th class="border-b border-slate-200 bg-indigo-50 px-2 py-2 text-left">From</th>
+          <th class="border-b border-slate-200 bg-indigo-50 px-2 py-2 text-left">To</th>
+          <th class="border-b border-slate-200 bg-indigo-50 px-2 py-2 text-left">Distance (km)</th>
         </tr>
       </thead>
       <tbody id="segments-body"></tbody>
     </table>
   </div>
 
-  <div class="table-wrap">
-    <table class="result-table">
+  <div class="overflow-x-auto">
+    <table class="w-full border-collapse">
       <tbody id="breakdown-body"></tbody>
     </table>
   </div>
 
-  <p class="final-fare" id="final-fare"></p>
-  <p class="note" id="result-note"></p>
+  <p class="my-3 text-xl font-bold text-[#1f3a93]" id="final-fare"></p>
+  <p class="text-sm text-slate-600" id="result-note"></p>
 </section>
 {% endblock %}
 {% block scripts %}

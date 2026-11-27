@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  /* -- Taripa.ph Color Palette -- */
+  --color-obsidian: #0D0D0D;     /* Main app canvas */
+  --color-charcoal: #18181B;     /* Cards and inputs */
+  --color-stark-white: #FAFAFA;  /* Primary text */
+  --color-slate-ash: #A1A1AA;    /* Secondary text */
+  --color-amber: #F59E0B;        /* Active route, CTAs, highlights */
+  --color-hairline: #27272A;     /* Borders and dividers */
+
+  /* -- Typography -- */
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #ffffff;
+    color: #18181B;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  
+  body {
+    background-attachment: fixed;
+    background-position: center;
+    background-size: cover;
+  }
+
+  /* .mapbgAi {
+    background-image:
+      linear-gradient(rgba(13, 13, 13, 0.82), rgba(13, 13, 13, 0.9)),
+      url("/static/images/mapBg[Ai].jpeg");
+    background-position: center;
+    background-size: cover;
+  } */
+
+  /* Ensure borders default to your Hairline Zinc color */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-hairline);
+  }
+}

@@ -1,26 +1,206 @@
 {% extends "base.html" %}
+{% block main_class %}w-full{% endblock %}
 {% block content %}
-<h1>PUV Fare Tracker</h1>
-<p>A small system for managing public utility vehicle stops and routes and estimating fares.</p>
 
-<div class="card-grid">
-  <a class="card" href="/stops">
-    <h2>Stops</h2>
-    <p>Add, view, edit, and delete stops.</p>
-  </a>
-  <a class="card" href="/connections">
-    <h2>Connections</h2>
-    <p>Set the distance in kilometers between two stops.</p>
-  </a>
-  <a class="card" href="/routes">
-    <h2>Routes</h2>
-    <p>Build routes from stops in a specific order.</p>
-  </a>
-  <a class="card" href="/fare">
-    <h2>Fare Calculator</h2>
-    <p>Estimate the fare for a route and passenger category.</p>
-  </a>
+<div class="bg-red-100 text-charcoal antialiased selection:bg-charcoal selection:text-white overflow-x-hidden">
+
+    <!-- Full-Viewport Hero beneath the translucent navigation overlay -->
+    <section class="relative h-screen w-full overflow-hidden flex flex-col justify-between">
+
+        <!-- BACKGROUND LAYER: Full-screen Image Carousel -->
+        <div
+            id="bg-carousel"
+            aria-hidden="true"
+            class="absolute inset-0 z-0 w-full h-full overflow-hidden select-none pointer-events-none">
+
+            <!-- Sliding Track (Ambient 1000ms ease-in-out slide transition) -->
+            <div
+                id="bg-carousel-track"
+                class="flex w-full h-full transition-transform duration-1000 ease-in-out will-change-transform">
+
+                <div class="bg-amber w-full h-full shrink-0">
+                    <img
+                        src="{{ url_for('static', filename='images/Home_carousel1.png') }}"
+                        alt=""
+                        class="w-full h-full object-cover object-center"
+                    />
+                </div>
+
+                <div class="w-full h-full shrink-0">
+                    <img
+                        src="{{ url_for('static', filename='images/Home_carousel2.png') }}"
+                        alt=""
+                        class="w-full h-full object-cover object-center"
+                    />
+                </div>
+
+                <div class="w-full h-full shrink-0">
+                    <img
+                        src="{{ url_for('static', filename='images/Home_carousel3.png') }}"
+                        alt=""
+                        class="w-full h-full object-cover object-center"
+                    />
+                </div>
+
+                <div class="w-full h-full shrink-0">
+                    <img
+                        src="{{ url_for('static', filename='images/Home_carousel4.png') }}"
+                        alt=""
+                        class="w-full h-full object-cover object-center"
+                    />
+                </div>
+
+            </div>
+
+            <!-- Readability Tint & Subtle Vignette Overlay -->
+            <div class="absolute inset-0 bg-black/50"></div>
+            <div class="absolute inset-0 bg-linear-to-l from-black/75 via-transparent to-black/45"></div>
+        </div>
+
+        <!-- FOREGROUND LAYER 1: Left-Aligned Responsive Hero Content -->
+<div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 my-auto text-left">
+    <h1 id="hero-title" class="mb-4 max-w-3xl text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] text-stark-white">
+        PUV Fare Tracker
+    </h1>
+    <p class="max-w-xl text-base sm:text-lg lg:text-xl leading-relaxed text-neutral-200">
+        A small system for managing public utility vehicle stops and routes and estimating fares.
+    </p>
 </div>
 
-<p class="note">Fare rates used by this project are illustrative sample values, not official transportation fare rates.</p>
+        <!-- FOREGROUND LAYER 2: Bottom Slide Indicators & Scroll Hint -->
+        <footer class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 pb-6 sm:pb-8 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span id="slide-counter" class="text-xs font-mono tracking-widest text-neutral-300">01 / 04</span>
+                <div id="bg-indicators" class="flex items-center gap-2" role="tablist" aria-label="Background slide indicators">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <div class="hidden sm:flex items-center gap-2 text-xs tracking-widest uppercase text-neutral-400">
+                <span>Scroll</span>
+                <span class="w-8 h-px bg-neutral-500"></span>
+            </div>
+        </footer>
+
+    </section>
+
+    <!-- Ambient Background Carousel Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                const track = document.getElementById('bg-carousel-track');
+                if (!track) return;
+
+                const slides = Array.from(track.children);
+                const indicatorsContainer = document.getElementById('bg-indicators');
+                const slideCounter = document.getElementById('slide-counter');
+
+                const totalSlides = slides.length;
+                let currentIndex = 0;
+                const SLIDE_INTERVAL = 6000;
+                let slideTimer = null;
+
+                function initIndicators() {
+                    indicatorsContainer.innerHTML = '';
+                    slides.forEach((_, idx) => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.setAttribute('aria-label', `Background slide ${idx + 1}`);
+                        btn.className = 'py-2 cursor-pointer focus:outline-none group';
+
+                        const bar = document.createElement('span');
+                        bar.className = 'block h-[2px] w-4 bg-white/30 group-hover:bg-white/60 transition-all duration-500';
+                        btn.appendChild(bar);
+
+                        btn.addEventListener('click', () => {
+                            goToSlide(idx);
+                            restartTimer();
+                        });
+                        indicatorsContainer.appendChild(btn);
+                    });
+                }
+
+                function updateBackground() {
+                    track.style.transform = `translateX(-${currentIndex * 100}%)`;
+
+                    const currentFormatted = String(currentIndex + 1).padStart(2, '0');
+                    const totalFormatted = String(totalSlides).padStart(2, '0');
+                    slideCounter.textContent = `${currentFormatted} / ${totalFormatted}`;
+
+                    const buttons = Array.from(indicatorsContainer.children);
+                    buttons.forEach((btn, idx) => {
+                        const bar = btn.firstElementChild;
+                        if (!bar) return;
+
+                        if (idx === currentIndex) {
+                            bar.classList.remove('w-4', 'bg-white/30', 'group-hover:bg-white/60');
+                            bar.classList.add('w-10', 'bg-white');
+                        } else {
+                            bar.classList.remove('w-10', 'bg-white');
+                            bar.classList.add('w-4', 'bg-white/30', 'group-hover:bg-white/60');
+                        }
+                    });
+                }
+
+                function goToSlide(index) {
+                    currentIndex = (index + totalSlides) % totalSlides;
+                    updateBackground();
+                }
+
+                function nextSlide() {
+                    goToSlide(currentIndex + 1);
+                }
+
+                function restartTimer() {
+                    if (slideTimer) clearInterval(slideTimer);
+                    slideTimer = setInterval(nextSlide, SLIDE_INTERVAL);
+                }
+
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) {
+                        clearInterval(slideTimer);
+                    } else {
+                        restartTimer();
+                    }
+                });
+
+                initIndicators();
+                updateBackground();
+                restartTimer();
+            } catch (err) {
+                console.error('Background carousel initialization failed:', err);
+            }
+        });
+    </script>
+
+    <!-- Features Section -->
+    <section class="flex bg-charcoal border-t-2 border-grey min-h-screen flex-col justify-center px-6 py-12 sm:px-10 lg:px-16" aria-labelledby="features-title">
+        <div class="mx-auto w-full max-w-240">
+            <h2 id="features-title" class="mb-2 text-3xl font-bold text-stark-white">Explore the fare tracker</h2>
+            <p class="mb-8 text-slate-ash">Manage your network and estimate fares for your routes.</p>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <a class="flex h-60 flex-col justify-between rounded-lg border border-hairline bg-obsidian/10 p-4 text-inherit no-underline shadow-sm backdrop-blur-xl transition duration-300 ease-in-out hover:scale-[1.05] hover:border-amber hover:shadow-md hover:shadow-amber" href="/stops">
+                    <h3 class="mb-2 text-2xl font-semibold text-stark-white">Stops</h3>
+                    <p class="text-sm text-slate-ash">Add, view, edit, and delete stops.</p>
+                </a>
+                <a class="flex h-60 flex-col justify-between rounded-lg border border-hairline bg-obsidian/10 p-4 text-inherit no-underline shadow-sm backdrop-blur-xl transition duration-300 ease-in-out hover:scale-[1.05] hover:border-amber hover:shadow-md hover:shadow-amber" href="/connections">
+                    <h3 class="mb-2 text-2xl font-semibold text-stark-white">Connections</h3>
+                    <p class="text-sm text-slate-ash">Set the distance in kilometers between two stops.</p>
+                </a>
+                <a class="flex h-60 flex-col justify-between rounded-lg border border-hairline bg-obsidian/10 p-4 text-inherit no-underline shadow-sm backdrop-blur-xl transition duration-300 ease-in-out hover:scale-[1.05] hover:border-amber hover:shadow-md hover:shadow-amber" href="/routes">
+                    <h3 class="mb-2 text-2xl font-semibold text-stark-white">Routes</h3>
+                    <p class="text-sm text-slate-ash">Build routes from stops in a specific order.</p>
+                </a>
+                <a class="flex h-60 flex-col justify-between rounded-lg border border-hairline bg-obsidian/10 p-4 text-inherit no-underline shadow-sm backdrop-blur-xl transition duration-300 ease-in-out hover:scale-[1.05] hover:border-amber hover:shadow-md hover:shadow-amber" href="/fare">
+                    <h3 class="mb-2 text-2xl font-semibold text-stark-white">Fare Calculator</h3>
+                    <p class="text-sm text-slate-ash">Estimate the fare for a route and passenger category.</p>
+                </a>
+            </div>
+
+            <p class="mt-8 text-sm text-slate-ash">Fare rates used by this project are illustrative sample values, not official transportation fare rates.</p>
+        </div>
+    </section>
+
+</div>
 {% endblock %}

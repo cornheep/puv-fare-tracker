@@ -31,6 +31,7 @@ function addCells(row, values) {
   for (const value of values) {
     const cell = document.createElement("td");
     cell.textContent = value;
+    cell.className = "border-b border-slate-200 px-2 py-2 align-top";
     row.appendChild(cell);
   }
 }
@@ -38,6 +39,7 @@ function addCells(row, values) {
 function addBreakdownRow(label, value) {
   const row = document.createElement("tr");
   addCells(row, [label, value]);
+  row.firstElementChild.classList.add("w-[60%]");
   breakdownBody.appendChild(row);
 }
 

@@ -1,0 +1,23 @@
+{
+  "name": "puv-fare-tracker",
+  "version": "1.0.0",
+  "description": "PUV Fare Tracker",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cornheep/puv-fare-tracker.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/cornheep/puv-fare-tracker/issues"
+  },
+  "homepage": "https://github.com/cornheep/puv-fare-tracker#readme",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

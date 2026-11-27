@@ -12,6 +12,7 @@ const emptyNote = document.getElementById("empty-note");
 function makeCell(text) {
   const cell = document.createElement("td");
   cell.textContent = text;
+  cell.className = "border-b border-slate-200 px-2 py-2 align-top";
   return cell;
 }
 
@@ -19,7 +20,7 @@ function makeButton(label, className, onClick) {
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = label;
-  button.className = className;
+  button.className = `${className} cursor-pointer`;
   button.addEventListener("click", onClick);
   return button;
 }
@@ -77,9 +78,9 @@ function renderConnections(connections) {
     row.appendChild(makeCell(connection.distance_km));
 
     const actions = document.createElement("td");
-    actions.className = "actions";
-    actions.appendChild(makeButton("Edit distance", "small secondary", () => startEdit(connection)));
-    actions.appendChild(makeButton("Delete", "small danger", () => deleteConnection(connection)));
+    actions.className = "whitespace-nowrap space-x-1 border-b border-slate-200 px-2 py-2 align-top";
+    actions.appendChild(makeButton("Edit distance", "rounded-md bg-slate-500 px-2.5 py-1.5 text-sm text-white hover:bg-slate-600", () => startEdit(connection)));
+    actions.appendChild(makeButton("Delete", "rounded-md bg-red-700 px-2.5 py-1.5 text-sm text-white hover:bg-red-800", () => deleteConnection(connection)));
     row.appendChild(actions);
 
     tableBody.appendChild(row);
