@@ -1012,6 +1012,9 @@
     color: var(--color-white);
   }
   @media (hover: hover) {
+    .hover\:scale-\[1\.02\]:hover {
+      scale: 1.02;
+    }
     .hover\:scale-\[1\.05\]:hover {
       scale: 1.05;
     }
