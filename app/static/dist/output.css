@@ -66,7 +66,6 @@
     --radius-md: 0.375rem;
     --radius-lg: 0.5rem;
     --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-    --blur-md: 12px;
     --blur-xl: 24px;
     --default-transition-duration: 150ms;
     --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -620,6 +619,12 @@
     background-color: color-mix(in srgb, #0D0D0D 20%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-obsidian) 20%, transparent);
+    }
+  }
+  .bg-obsidian\/50 {
+    background-color: color-mix(in srgb, #0D0D0D 50%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-obsidian) 50%, transparent);
     }
   }
   .bg-obsidian\/95 {
