@@ -3,7 +3,7 @@
 {% block main_class %}w-full{% endblock %}
 {% block content %}
 
-<div class="bg-red-100 text-charcoal antialiased selection:bg-charcoal selection:text-white overflow-x-hidden">
+<div class="bg-charcoal text-charcoal antialiased selection:bg-charcoal selection:text-white overflow-x-hidden">
 
     <!-- Full-Viewport Hero beneath the translucent navigation overlay -->
     <section class="relative h-screen w-full snap-start overflow-hidden flex flex-col justify-between">
@@ -175,7 +175,7 @@
     </script>
 
     <!-- Features Section -->
-    <section class="flex min-h-screen snap-start scroll-mt-16 flex-col justify-center border-t border-gray-200 bg-charcoal px-4 py-16 sm:px-8 sm:py-20 lg:px-16" aria-labelledby="features-title">
+    <section class="flex min-h-screen snap-start scroll-mt-16 flex-col justify-center bg-charcoal px-4 py-16 sm:px-8 sm:py-20 lg:px-16" aria-labelledby="features-title">
         
         <div class="mx-auto w-full max-w-360">
             <h2 id="features-title" class="mb-2 text-3xl font-bold text-white sm:text-4xl">Explore the fare tracker</h2>
@@ -184,10 +184,8 @@
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
 
                 <a class="group relative isolate flex h-90 w-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 text-inherit no-underline shadow-md transition duration-300 ease-in-out hover:-translate-y-1 hover:border-amber hover:shadow-xl sm:p-7" href="/stops">
-                    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-4/5 bg-linear-to-t from-sky-100/90 via-sky-50/55 to-transparent"></div>
-                    <div class="pointer-events-none absolute -bottom-16 -left-10 h-64 w-64 rounded-full bg-sky-300/35 blur-3xl"></div>
                     <div class="relative z-10 flex min-h-0 flex-1 flex-col justify-between">
-                        <svg class="h-24 w-24 text-sky-700 sm:h-28 sm:w-28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/><path d="M10.5 10h3M12 8.5v3"/></svg>
+                        <svg class="h-24 w-24 text-black sm:h-28 sm:w-28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/><path d="M10.5 10h3M12 8.5v3"/></svg>
                         <div class="flex items-end justify-between gap-3">
                             <div>
                                 <h3 class="mb-3 min-h-16 text-2xl font-semibold text-charcoal sm:text-3xl">Stops</h3>
@@ -201,10 +199,8 @@
                 </a>
 
                 <a class="group relative isolate flex h-90 w-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 text-inherit no-underline shadow-md transition duration-300 ease-in-out hover:-translate-y-1 hover:border-amber hover:shadow-xl sm:p-7" href="/connections">
-                    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-4/5 bg-linear-to-t from-violet-100/90 via-violet-50/55 to-transparent"></div>
-                    <div class="pointer-events-none absolute -bottom-16 -left-10 h-64 w-64 rounded-full bg-violet-300/35 blur-3xl"></div>
                     <div class="relative z-10 flex min-h-0 flex-1 flex-col justify-between">
-                        <svg class="h-24 w-24 text-violet-700 sm:h-28 sm:w-28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M8.2 15.8 15.8 8.2M6 15v-4a5 5 0 0 1 5-5h4"/></svg>
+                        <svg class="h-24 w-24 text-black sm:h-28 sm:w-28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M8.2 15.8 15.8 8.2M6 15v-4a5 5 0 0 1 5-5h4"/></svg>
                         <div class="flex items-end justify-between gap-3">
                             <div>
                                 <h3 class="mb-3 min-h-16 text-2xl font-semibold text-charcoal sm:text-3xl">Connections</h3>
@@ -218,10 +214,8 @@
                 </a>
 
                 <a class="group relative isolate flex h-90 w-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 text-inherit no-underline shadow-md transition duration-300 ease-in-out hover:-translate-y-1 hover:border-amber hover:shadow-xl sm:p-7" href="/routes">
-                    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-4/5 bg-linear-to-t from-emerald-100/90 via-emerald-50/55 to-transparent"></div>
-                    <div class="pointer-events-none absolute -bottom-16 -left-10 h-64 w-64 rounded-full bg-emerald-300/35 blur-3xl"></div>
                     <div class="relative z-10 flex min-h-0 flex-1 flex-col justify-between">
-                        <svg class="h-24 w-24 text-emerald-700 sm:h-28 sm:w-28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c4 0 4-6 8-6s3-8 7-8"/><circle cx="5" cy="19" r="2"/><circle cx="13" cy="13" r="2"/><circle cx="20" cy="5" r="2"/></svg>
+                        <svg class="h-24 w-24 text-black sm:h-28 sm:w-28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c4 0 4-6 8-6s3-8 7-8"/><circle cx="5" cy="19" r="2"/><circle cx="13" cy="13" r="2"/><circle cx="20" cy="5" r="2"/></svg>
                         <div class="flex items-end justify-between gap-3">
                             <div>
                                 <h3 class="mb-3 min-h-16 text-2xl font-semibold text-charcoal sm:text-3xl">Routes</h3>
@@ -235,10 +229,8 @@
                 </a>
 
                 <a class="group relative isolate flex h-90 w-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 text-inherit no-underline shadow-md transition duration-300 ease-in-out hover:-translate-y-1 hover:border-amber hover:shadow-xl sm:p-7" href="/fare">
-                    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-4/5 bg-linear-to-t from-amber-100/90 via-amber-50/55 to-transparent"></div>
-                    <div class="pointer-events-none absolute -bottom-16 -left-10 h-64 w-64 rounded-full bg-amber-300/35 blur-3xl"></div>
                     <div class="relative z-10 flex min-h-0 flex-1 flex-col justify-between">
-                        <svg class="h-24 w-24 text-amber-700 sm:h-28 sm:w-28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2M8 18h8"/></svg>
+                        <svg class="h-24 w-24 text-black sm:h-28 sm:w-28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2M8 18h8"/></svg>
                         <div class="flex items-end justify-between gap-3">
                             <div>
                                 <h3 class="mb-3 min-h-16 text-2xl font-semibold text-charcoal sm:text-3xl">Fare Calculator</h3>
