@@ -37,7 +37,7 @@
 
       <nav
         id="mobile-nav"
-        class="fixed right-0 top-0 z-[60] hidden h-dvh w-[min(18rem,85vw)] translate-x-full border-l border-white/10 bg-obsidian/80 px-5 pt-20 shadow-2xl backdrop-blur-xl transition-transform duration-300 ease-in-out max-[760px]:block"
+        class="fixed right-0 top-0 z-60 hidden h-dvh w-[min(18rem,85vw)] translate-x-full border-l border-white/10 bg-obsidian/80 px-5 pt-20 shadow-2xl backdrop-blur-xl transition-transform duration-300 ease-in-out max-[760px]:block"
         aria-label="Mobile navigation"
         aria-hidden="true">
         <a href="/" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/' else '' }}">Home</a>
@@ -51,13 +51,13 @@
       <button
         id="nav-backdrop"
         type="button"
-        class="fixed inset-0 z-[55] hidden bg-black/45"
+        class="fixed inset-0 z-55 hidden bg-black/45"
         aria-label="Close navigation"></button>
 
       <button
         id="nav-close"
         type="button"
-        class="fixed right-4 top-3 z-[70] hidden h-11 w-11 items-center justify-center rounded-md text-3xl leading-none text-white transition hover:bg-white/20"
+        class="fixed right-4 top-3 z-70 hidden h-11 w-11 items-center justify-center rounded-md text-3xl leading-none text-white transition hover:bg-white/20"
         aria-label="Close navigation">&times;</button>
     </div>
   </header>
@@ -73,6 +73,40 @@
       <a href="/about" class="text-white no-underline transition hover:text-amber">About this project</a>
     </div>
   </footer>
+
+  <div
+    id="welcome-modal"
+    class="fixed inset-0 z-100 hidden items-center justify-center bg-black/90 p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="welcome-title"
+    aria-describedby="welcome-description"
+    aria-hidden="true">
+    <div class="w-full max-w-lg border-2 border-black bg-white p-6 text-black shadow-[8px_8px_0_0_#000000] sm:p-8">
+
+      <section id="welcome-notice">
+        <p class="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-black">DSA PROJECT 101</p>
+        <h2 id="welcome-title" class="mb-4 text-2xl font-black uppercase tracking-tight sm:text-3xl">Before you explore</h2>
+        <p id="welcome-description" class="border-l-4 border-amber pl-4 leading-relaxed text-obsidian"><span class="font-bold">Estribo</span> is a school project created for educational and demonstration purposes. No copyright infringement is intended. Third-party names or materials, if present, remain the property of their respective owners.</p>
+        <button id="welcome-next" type="button" class="mt-8 inline-flex min-h-11 w-full items-center justify-center border-2 border-black bg-white px-5 py-3 font-black uppercase tracking-wide text-black transition hover:bg-black hover:text-white focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 focus:ring-offset-white sm:w-auto">
+          Next
+        </button>
+      </section>
+
+      <section id="welcome-summary" class="hidden" aria-labelledby="summary-title">
+        <p class="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-black">Quick guide</p>
+        <h2 id="summary-title" class="mb-4 text-2xl font-black uppercase tracking-tight sm:text-3xl">What you can do</h2>
+        <p id="summary-description" class="mb-5 border-l-4 border-amber pl-4 leading-relaxed text-obsidian">Manage public-utility-vehicle stops, connect them with distances, build routes, and estimate sample fares. Fare values are illustrative and are not official rates.</p>
+        <label class="flex cursor-pointer items-start gap-3 border border-black p-3 text-sm text-black">
+          <input id="welcome-skip" type="checkbox" class="mt-0.5 h-4 w-4 accent-black">
+          <span>Don’t show this welcome message again on this device</span>
+        </label>
+        <button id="welcome-continue" type="button" class="mt-5 inline-flex min-h-11 w-full items-center justify-center border-2 border-black bg-white px-5 py-3 font-black uppercase tracking-wide text-black transition hover:bg-black hover:text-white focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 focus:ring-offset-white">
+          Continue to the website
+        </button>
+      </section>
+    </div>
+  </div>
 
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
   {% block scripts %}{% endblock %}

@@ -40,6 +40,80 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
+document.addEventListener("DOMContentLoaded", () => {
+  const modal = document.getElementById("welcome-modal");
+  const notice = document.getElementById("welcome-notice");
+  const summary = document.getElementById("welcome-summary");
+  const nextButton = document.getElementById("welcome-next");
+  const continueButton = document.getElementById("welcome-continue");
+  const skipCheckbox = document.getElementById("welcome-skip");
+
+  if (!modal || !notice || !summary || !nextButton || !continueButton || !skipCheckbox) return;
+
+  const preferenceKey = "estriboWelcomeDismissed";
+  const sessionKey = "estriboWelcomeSeen";
+  let hasSeenThisSession = false;
+  let hasDismissedOnDevice = false;
+
+  try {
+    hasSeenThisSession = sessionStorage.getItem(sessionKey) === "true";
+    hasDismissedOnDevice = localStorage.getItem(preferenceKey) === "true";
+  } catch (error) {
+    // Continue to show the welcome dialog when storage is unavailable.
+  }
+
+  if (hasSeenThisSession || hasDismissedOnDevice) return;
+
+  const previousBodyOverflow = document.body.style.overflow;
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  nextButton.focus();
+
+  nextButton.addEventListener("click", () => {
+    notice.classList.add("hidden");
+    summary.classList.remove("hidden");
+    modal.setAttribute("aria-labelledby", "summary-title");
+    modal.setAttribute("aria-describedby", "summary-description");
+    continueButton.focus();
+  });
+
+  continueButton.addEventListener("click", () => {
+    try {
+      sessionStorage.setItem(sessionKey, "true");
+      if (skipCheckbox.checked) {
+        localStorage.setItem(preferenceKey, "true");
+      }
+    } catch (error) {
+      // The dialog can still be dismissed even when storage is unavailable.
+    }
+
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = previousBodyOverflow;
+  });
+
+  modal.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab") return;
+
+    const focusableElements = Array.from(
+      modal.querySelectorAll("button:not([disabled]), input:not([disabled])")
+    ).filter((element) => !element.closest(".hidden"));
+    const firstElement = focusableElements[0];
+    const lastElement = focusableElements[focusableElements.length - 1];
+
+    if (event.shiftKey && document.activeElement === firstElement) {
+      event.preventDefault();
+      lastElement.focus();
+    } else if (!event.shiftKey && document.activeElement === lastElement) {
+      event.preventDefault();
+      firstElement.focus();
+    }
+  });
+});
+
 async function apiRequest(url, method = "GET", body = null) {
   const options = { method: method, headers: { "Content-Type": "application/json" } };
   if (body !== null) {
