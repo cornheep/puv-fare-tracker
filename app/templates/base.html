@@ -8,7 +8,7 @@
 </head>
 <body class="min-h-screen font-sans leading-normal text-charcoal">
   
-  <header class="absolute top-0 z-50 w-full border-b border-white/10 bg-obsidian/20 text-white">
+  <header class="sticky top-0 z-50 -mb-16 w-full border-b border-white/10 bg-obsidian/20 text-white">
 
     <div class="mx-auto flex max-w-240  justify-between gap-2 px-4 py-3 max-[760px]:h-16">
 
@@ -37,7 +37,7 @@
 
       <nav
         id="mobile-nav"
-        class="fixed right-0 top-0 z-[60] hidden h-dvh w-[min(18rem,85vw)] translate-x-full border-l border-white/10 bg-obsidian/95 px-5 pt-20 shadow-2xl backdrop-blur-xl transition-transform duration-300 ease-in-out max-[760px]:block"
+        class="fixed right-0 top-0 z-[60] hidden h-dvh w-[min(18rem,85vw)] translate-x-full border-l border-white/10 bg-obsidian/80 px-5 pt-20 shadow-2xl backdrop-blur-xl transition-transform duration-300 ease-in-out max-[760px]:block"
         aria-label="Mobile navigation"
         aria-hidden="true">
         <a href="/" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/' else '' }}">Home</a>

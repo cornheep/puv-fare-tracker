@@ -6,10 +6,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!toggle || !close || !menu || !backdrop) return;
 
+  const previousBodyOverflow = document.body.style.overflow;
+
   function openMenu() {
     menu.classList.remove("translate-x-full");
     menu.setAttribute("aria-hidden", "false");
     toggle.setAttribute("aria-expanded", "true");
+    document.body.style.overflow = "hidden";
     backdrop.classList.remove("hidden");
     close.classList.remove("hidden");
     close.classList.add("flex");
@@ -19,6 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
     menu.classList.add("translate-x-full");
     menu.setAttribute("aria-hidden", "true");
     toggle.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = previousBodyOverflow;
     backdrop.classList.add("hidden");
     close.classList.add("hidden");
     close.classList.remove("flex");
