@@ -174,36 +174,60 @@
     </script>
 
     <!-- Features Section -->
-    <section class="flex bg-charcoal border-t-2 border-grey min-h-screen flex-col justify-center px-6 py-12 sm:px-10 lg:px-16" aria-labelledby="features-title">
+    <section class="flex min-h-screen flex-col justify-center border-t border-gray-200 bg-charcoal px-4 py-16 sm:px-8 sm:py-20 lg:px-16" aria-labelledby="features-title">
         
-        <div class="mx-auto w-full max-w-240">
-            <h2 id="features-title" class="mb-2 text-3xl font-bold text-stark-white">Explore the fare tracker</h2>
-            <p class="mb-8 text-slate-ash">Manage your network and estimate fares for your routes.</p>
+        <div class="mx-auto w-full max-w-360">
+            <h2 id="features-title" class="mb-2 text-3xl font-bold text-charcoal sm:text-4xl">Explore the fare tracker</h2>
+            <p class="mb-10 text-gray-600">Manage your network and estimate fares for your routes.</p>
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <a class="flex h-60 flex-col justify-between rounded-lg border border-hairline bg-obsidian/10 p-4 text-inherit no-underline shadow-sm backdrop-blur-xl transition duration-300 ease-in-out hover:scale-[1.05] hover:border-amber hover:shadow-md hover:shadow-amber" href="/stops">
-                    <h3 class="mb-2 text-2xl font-semibold text-stark-white">Stops</h3>
-                    <p class="text-sm text-slate-ash">Add, view, edit, and delete stops.</p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+
+                <a class="group relative isolate flex h-90 w-full flex-col justify-between overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 text-inherit no-underline shadow-md transition duration-300 ease-in-out hover:-translate-y-1 hover:border-amber hover:shadow-xl sm:p-7" href="/stops">
+                    <svg class="pointer-events-none absolute -bottom-5 -left-5 h-36 w-36 text-sky-600 opacity-20 blur-[1px] transition duration-300 group-hover:opacity-30 mask-[linear-gradient(to_top,transparent,black_45%)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/><path d="M10.5 10h3M12 8.5v3"/></svg>
+                    <div class="relative z-10">
+                        <h3 class="mb-3 text-2xl font-semibold text-charcoal sm:text-3xl">Stops</h3>
+                        <p class="text-base leading-relaxed text-gray-600">Add, view, edit, and delete stops.</p>
+                    </div>
+                    <span class="relative z-10 flex h-11 w-11 items-center justify-center self-end rounded-full bg-amber/10 text-charcoal transition group-hover:bg-amber" aria-hidden="true">
+                        <svg class="h-5 w-5 transition-transform duration-500 ease-in-out group-hover:rotate-360" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                    </span>
                 </a>
 
-                <a class="flex h-60 flex-col justify-between rounded-lg border border-hairline bg-obsidian/50 p-4 text-inherit no-underline shadow-sm backdrop-blur-xl transition duration-300 ease-in-out hover:scale-[1.05] hover:border-amber hover:shadow-md hover:shadow-amber" href="/connections">
-
-                    <h3 class="mb-2 text-2xl font-semibold text-stark-white">Connections</h3>
-                    <p class="text-sm text-slate-ash">Set the distance in kilometers between two stops.</p>
+                <a class="group relative isolate flex h-90 w-full flex-col justify-between overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 text-inherit no-underline shadow-md transition duration-300 ease-in-out hover:-translate-y-1 hover:border-amber hover:shadow-xl sm:p-7" href="/connections">
+                    <svg class="pointer-events-none absolute -bottom-5 -left-5 h-36 w-36 text-violet-600 opacity-20 blur-[1px] transition duration-300 group-hover:opacity-30 mask-[linear-gradient(to_top,transparent,black_45%)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M8.2 15.8 15.8 8.2M6 15v-4a5 5 0 0 1 5-5h4"/></svg>
+                    <div class="relative z-10">
+                        <h3 class="mb-3 text-2xl font-semibold text-charcoal sm:text-3xl">Connections</h3>
+                        <p class="text-base leading-relaxed text-gray-600">Set the distance in kilometers between two stops.</p>
+                    </div>
+                    <span class="relative z-10 flex h-11 w-11 items-center justify-center self-end rounded-full bg-amber/10 text-charcoal transition group-hover:bg-amber" aria-hidden="true">
+                        <svg class="h-5 w-5 transition-transform duration-500 ease-in-out group-hover:rotate-360" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                    </span>
                 </a>
 
-
-                <a class="flex h-60 flex-col justify-between rounded-lg border border-hairline bg-obsidian/10 p-4 text-inherit no-underline shadow-sm backdrop-blur-xl transition duration-300 ease-in-out hover:scale-[1.05] hover:border-amber hover:shadow-md hover:shadow-amber" href="/routes">
-                    <h3 class="mb-2 text-2xl font-semibold text-stark-white">Routes</h3>
-                    <p class="text-sm text-slate-ash">Build routes from stops in a specific order.</p>
+                <a class="group relative isolate flex h-90 w-full flex-col justify-between overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 text-inherit no-underline shadow-md transition duration-300 ease-in-out hover:-translate-y-1 hover:border-amber hover:shadow-xl sm:p-7" href="/routes">
+                    <svg class="pointer-events-none absolute -bottom-5 -left-5 h-36 w-36 text-emerald-600 opacity-20 blur-[1px] transition duration-300 group-hover:opacity-30 mask-[linear-gradient(to_top,transparent,black_45%)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c4 0 4-6 8-6s3-8 7-8"/><circle cx="5" cy="19" r="2"/><circle cx="13" cy="13" r="2"/><circle cx="20" cy="5" r="2"/></svg>
+                    <div class="relative z-10">
+                        <h3 class="mb-3 text-2xl font-semibold text-charcoal sm:text-3xl">Routes</h3>
+                        <p class="text-base leading-relaxed text-gray-600">Build routes from stops in a specific order.</p>
+                    </div>
+                    <span class="relative z-10 flex h-11 w-11 items-center justify-center self-end rounded-full bg-amber/10 text-charcoal transition group-hover:bg-amber" aria-hidden="true">
+                        <svg class="h-5 w-5 transition-transform duration-500 ease-in-out group-hover:rotate-360" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                    </span>
                 </a>
-                <a class="flex h-60 flex-col justify-between rounded-lg border border-hairline bg-obsidian/10 p-4 text-inherit no-underline shadow-sm backdrop-blur-xl transition duration-300 ease-in-out hover:scale-[1.05] hover:border-amber hover:shadow-md hover:shadow-amber" href="/fare">
-                    <h3 class="mb-2 text-2xl font-semibold text-stark-white">Fare Calculator</h3>
-                    <p class="text-sm text-slate-ash">Estimate the fare for a route and passenger category.</p>
+
+                <a class="group relative isolate flex h-90 w-full flex-col justify-between overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 text-inherit no-underline shadow-md transition duration-300 ease-in-out hover:-translate-y-1 hover:border-amber hover:shadow-xl sm:p-7" href="/fare">
+                    <svg class="pointer-events-none absolute -bottom-5 -left-5 h-36 w-36 text-amber-600 opacity-20 blur-[1px] transition duration-300 group-hover:opacity-30 mask-[linear-gradient(to_top,transparent,black_45%)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2M8 18h8"/></svg>
+                    <div class="relative z-10">
+                        <h3 class="mb-3 text-2xl font-semibold text-charcoal sm:text-3xl">Fare Calculator</h3>
+                        <p class="text-base leading-relaxed text-gray-600">Estimate the fare for a route and passenger category.</p>
+                    </div>
+                    <span class="relative z-10 flex h-11 w-11 items-center justify-center self-end rounded-full bg-amber/10 text-charcoal transition group-hover:bg-amber" aria-hidden="true">
+                        <svg class="h-5 w-5 transition-transform duration-500 ease-in-out group-hover:rotate-360" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                    </span>
                 </a>
             </div>
 
-            <p class="mt-8 text-sm text-slate-ash">Fare rates used by this project are illustrative sample values, not official transportation fare rates.</p>
+            <p class="mt-8 text-sm text-gray-500">Fare rates used by this project are illustrative sample values, not official transportation fare rates.</p>
         </div>
     </section>
 

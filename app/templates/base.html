@@ -67,6 +67,13 @@
     {% block content %}{% endblock %}
   </main>
 
+  <footer class="border-t border-hairline bg-obsidian px-4 py-6 text-sm text-slate-ash">
+    <div class="mx-auto flex max-w-240 flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
+      <p>© Estribo · PUV Fare Tracker</p>
+      <a href="/about" class="text-white no-underline transition hover:text-amber">About this project</a>
+    </div>
+  </footer>
+
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
