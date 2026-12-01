@@ -6,7 +6,7 @@
   <title>{% block title %}PUV Fare Tracker{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dist/output.css') }}">
 </head>
-<body class="min-h-screen font-sans leading-normal text-charcoal">
+<body data-page="{{ request.path }}" class="flex min-h-screen flex-col font-sans leading-normal text-charcoal">
   
   <header class="sticky top-0 z-50 -mb-16 w-full border-b border-white/10 bg-obsidian/20 text-white">
 
@@ -62,17 +62,19 @@
     </div>
   </header>
 
-  <main class="{% block main_class %}mx-auto max-w-240 p-4{% endblock %}">
+  <main class="{% block main_class %}mx-auto max-w-240 flex-1 p-4{% endblock %}">
     <div id="message" class="mb-4 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-green-900" role="status" hidden></div>
     {% block content %}{% endblock %}
   </main>
 
+  {% block footer %}
   <footer class="border-t border-hairline bg-obsidian px-4 py-6 text-sm text-slate-ash">
     <div class="mx-auto flex max-w-240 flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
       <p>© Estribo · PUV Fare Tracker</p>
       <a href="/about" class="text-white no-underline transition hover:text-amber">About this project</a>
     </div>
   </footer>
+  {% endblock %}
 
   <div
     id="welcome-modal"

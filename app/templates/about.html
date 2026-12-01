@@ -201,12 +201,15 @@
     </div>
   </section>
 
-  <footer class="border-t border-hairline px-6 py-8 sm:px-10 lg:px-16">
-    <div
-      class="mx-auto flex w-full max-w-240 flex-col gap-3 text-sm text-slate-ash sm:flex-row sm:items-center sm:justify-between">
-      <p>Estribo · PUV Fare Tracker</p>
-      <p>Sample routes and fares only. Verify details with official transport sources.</p>
-    </div>
-  </footer>
 </div>
+{% endblock %}
+
+{% block footer %}
+<footer class="border-t border-hairline bg-obsidian px-6 py-8 sm:px-10 lg:px-16">
+  <div
+    class="mx-auto flex w-full max-w-240 flex-col gap-3 text-sm text-slate-ash sm:flex-row sm:items-center sm:justify-between">
+    <p>Estribo · PUV Fare Tracker</p>
+    <p>Sample routes and fares only. Verify details with official transport sources.</p>
+  </div>
+</footer>
 {% endblock %}

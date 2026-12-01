@@ -36,6 +36,11 @@ class UndoApiTests(unittest.TestCase):
                 has_undo_button = b'id="undo-button"' in response.data
                 self.assertEqual(has_undo_button, path == "/routes")
 
+    def test_about_page_renders_one_footer_with_its_disclaimer(self):
+        response = self.client.get("/about")
+        self.assertEqual(response.data.count(b"<footer"), 1)
+        self.assertIn(b"Verify details with official transport sources.", response.data)
+
     def query(self, sql, parameters=()):
         conn = database.get_connection()
         try:
