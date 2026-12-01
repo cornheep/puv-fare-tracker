@@ -4,8 +4,7 @@
 {% block content %}
 <div class="overflow-hidden bg-surface-dark text-chalk">
   <section class="relative flex min-h-screen items-center overflow-hidden" aria-labelledby="about-title">
-    <img
-      class="absolute inset-0 h-full w-full object-cover object-center"
+    <img class="absolute inset-0 h-full w-full object-cover object-center"
       src="{{ url_for('static', filename='images/Home_carousel1.png') }}"
       alt="A line of colorful public utility jeepneys on a city street">
     <div class="absolute w-[50%] inset-0 bg-linear-to-r from-maroon-deep via-maroon-deep/90 to-transparent" aria-hidden="true"></div>
@@ -15,18 +14,34 @@
       <h1 id="about-title" class="mb-4 max-w-3xl text-3xl font-bold tracking-tight leading-[1.1] text-chalk sm:text-5xl md:text-6xl lg:text-7xl">About Estribo</h1>
       <p class="max-w-xl text-base leading-relaxed text-neutral-200 sm:text-lg lg:text-xl">A student project exploring how public utility vehicle stops, routes, and fare estimates can be brought together in one practical tool.</p>
       <a class="mt-7 inline-flex items-center gap-2 border-b border-gold pb-1 font-semibold text-chalk no-underline transition hover:text-gold" href="#developers">Meet the developers <span aria-hidden="true">&darr;</span></a>
+    <div class="absolute inset-0 bg-black/50"></div>
+    <div class="absolute inset-0 bg-linear-to-l from-black/75 via-transparent to-black/45"></div>
+    <div class="relative mx-auto w-full max-w-7xl px-6 text-left sm:px-10">
+      <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-amber">Lorem ipsum dolor sit amet, consectetur
+        adipiscing elit.</p>
+      <h1 id="about-title"
+        class="mb-4 max-w-3xl text-3xl font-bold tracking-tight leading-[1.1] text-stark-white sm:text-5xl md:text-6xl lg:text-7xl">
+        Helping commuters understand routes and estimate fares.</h1>
+      <p class="max-w-xl text-base leading-relaxed text-neutral-200 sm:text-lg lg:text-xl">Lorem ipsum dolor sit amet,
+        consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim
+        veniam.</p>
+      <a class="mt-7 inline-flex items-center gap-2 border-b border-amber pb-1 font-semibold text-stark-white no-underline transition hover:text-amber"
+        href="#mission">Our mission <span aria-hidden="true">&darr;</span></a>
     </div>
   </section>
 
-  <section class="border-t border-border-light bg-surface-light px-6 py-14 text-ink sm:px-10 sm:py-20 lg:px-16" aria-labelledby="project-title">
+  <section id="mission" class="border-t border-hairline bg-charcoal px-6 py-14 sm:px-10 sm:py-20 lg:px-16"
+    aria-labelledby="project-title">
     <div class="mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[1fr_1.2fr] md:gap-16">
       <div>
         <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-maroon">The project</p>
         <h2 id="project-title" class="text-3xl font-bold text-ink sm:text-4xl">Making a journey easier to understand.</h2>
       </div>
-      <div class="space-y-4 text-ink-muted">
-        <p>Estribo is a prototype for organizing a simple public transport network. Users can add stops, connect them with distances, and arrange those stops into routes.</p>
-        <p>Once a route is defined, the fare calculator uses its connected segments to produce an estimate for a selected passenger category. The project is intended to demonstrate the workflow and the underlying data structures, not to provide official travel information.</p>
+      <div class="space-y-4 text-slate-ash">
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero. Sed cursus ante
+          dapibus diam. Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum.</p>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore
+          magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
       </div>
     </div>
 
@@ -34,79 +49,174 @@
       <article class="rounded-xl border border-border-light border-t-2 border-t-gold bg-white p-5 text-ink shadow-sm">
         <p class="mb-2 font-mono text-sm text-maroon">01 / NETWORK</p>
         <h3 class="mb-2 text-xl font-semibold">Stops & connections</h3>
-        <p class="text-sm leading-relaxed text-ink-muted">Record places in the network and the distances between neighboring stops.</p>
+        <p class="text-sm leading-relaxed text-slate-ash">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed
+          do eiusmod tempor.</p>
       </article>
       <article class="rounded-xl border border-border-light border-t-2 border-t-gold bg-white p-5 text-ink shadow-sm">
         <p class="mb-2 font-mono text-sm text-maroon">02 / JOURNEY</p>
         <h3 class="mb-2 text-xl font-semibold">Ordered routes</h3>
-        <p class="text-sm leading-relaxed text-ink-muted">Build a route from a sequence of stops and identify missing connections.</p>
+        <p class="text-sm leading-relaxed text-slate-ash">Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+          Integer nec odio.</p>
       </article>
       <article class="rounded-xl border border-border-light border-t-2 border-t-gold bg-white p-5 text-ink shadow-sm">
         <p class="mb-2 font-mono text-sm text-maroon">03 / ESTIMATE</p>
         <h3 class="mb-2 text-xl font-semibold">Fare calculator</h3>
-        <p class="text-sm leading-relaxed text-ink-muted">Explore a sample fare breakdown based on route distance and category.</p>
+        <p class="text-sm leading-relaxed text-slate-ash">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed
+          cursus ante.</p>
       </article>
     </div>
   </section>
 
-  <section class="border-t border-border-light bg-surface-light px-6 py-14 text-ink sm:px-10 sm:py-20 lg:px-16" aria-labelledby="goals-title">
+  <section class="border-t border-hairline bg-charcoal px-6 py-14 sm:px-10 sm:py-20 lg:px-16"
+    aria-labelledby="goals-title">
     <div class="mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
       <div>
-        <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-maroon">What we set out to do</p>
-        <h2 id="goals-title" class="text-3xl font-bold sm:text-4xl">A learning project with a real-world lens.</h2>
+        <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-amber">Where the idea came from</p>
+        <h2 id="goals-title" class="text-3xl font-bold sm:text-4xl">A small tool for a familiar question.</h2>
       </div>
-      <ul class="space-y-5 text-ink-muted">
-        <li class="border-b border-border-light pb-5"><span class="mr-3 font-mono text-maroon">A.</span>Practice modeling stops, connections, and routes as related data.</li>
-        <li class="border-b border-border-light pb-5"><span class="mr-3 font-mono text-maroon">B.</span>Make route setup and fare estimation understandable through a straightforward interface.</li>
-        <li><span class="mr-3 font-mono text-maroon">C.</span>Keep the project open to improvement as a prototype; route and fare data should be verified before any real-world use.</li>
+      <ul class="space-y-5 text-slate-ash">
+        <li class="border-b border-hairline pb-5">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec
+          odio. Praesent libero. Sed cursus ante dapibus diam.</li>
+        <li class="border-b border-hairline pb-5">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do
+          eiusmod tempor incididunt ut labore et dolore magna aliqua.</li>
+        <li>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla quis sem at nibh elementum imperdiet. Duis
+          sagittis ipsum.</li>
       </ul>
     </div>
   </section>
 
-  <section id="developers" class="border-t border-border-light bg-surface-light px-6 py-14 text-ink sm:px-10 sm:py-20 lg:px-16" aria-labelledby="developers-title">
+  <section class="border-t border-hairline bg-charcoal px-6 py-14 sm:px-10 sm:py-20 lg:px-16"
+    aria-labelledby="audience-title">
+    <div class="mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
+      <div>
+        <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-amber">Who it is for</p>
+        <h2 id="audience-title" class="text-3xl font-bold sm:text-4xl">Built for people learning how a route fits
+          together.</h2>
+      </div>
+      <div class="space-y-4 text-slate-ash">
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent libero. Sed cursus ante dapibus diam. Sed
+          nisi. Nulla quis sem at nibh elementum imperdiet.</p>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Sed do eiusmod tempor incididunt
+          ut labore et dolore magna aliqua. Duis sagittis ipsum.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-hairline bg-charcoal px-6 py-14 sm:px-10 sm:py-20 lg:px-16"
+    aria-labelledby="proof-title">
+    <div class="mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
+      <div>
+        <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-amber">What the prototype demonstrates</p>
+        <h2 id="proof-title" class="text-3xl font-bold sm:text-4xl">A working foundation, with honest limits.</h2>
+      </div>
+      <div class="space-y-4 text-slate-ash">
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore
+          magna aliqua. Integer nec odio. Praesent libero.</p>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla quis sem at nibh elementum imperdiet. Duis
+          sagittis ipsum.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-hairline bg-charcoal px-6 py-14 sm:px-10 sm:py-20 lg:px-16"
+    aria-labelledby="technology-title">
+    <div class="mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
+      <div>
+        <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-amber">Under the hood</p>
+        <h2 id="technology-title" class="text-3xl font-bold sm:text-4xl">Tools used to build Estribo.</h2>
+      </div>
+      <dl class="grid gap-x-8 gap-y-5 text-sm sm:grid-cols-2">
+        <div class="border-t border-hairline pt-3">
+          <dt class="font-semibold text-stark-white">Python + Flask</dt>
+          <dd class="mt-1 text-slate-ash">Lorem ipsum dolor sit amet consectetur.</dd>
+        </div>
+        <div class="border-t border-hairline pt-3">
+          <dt class="font-semibold text-stark-white">SQLite</dt>
+          <dd class="mt-1 text-slate-ash">Lorem ipsum dolor sit amet.</dd>
+        </div>
+        <div class="border-t border-hairline pt-3">
+          <dt class="font-semibold text-stark-white">HTML + Jinja</dt>
+          <dd class="mt-1 text-slate-ash">Lorem ipsum dolor sit amet, consectetur.</dd>
+        </div>
+        <div class="border-t border-hairline pt-3">
+          <dt class="font-semibold text-stark-white">Tailwind CSS 4</dt>
+          <dd class="mt-1 text-slate-ash">Lorem ipsum dolor sit amet.</dd>
+        </div>
+        <div class="border-t border-hairline pt-3">
+          <dt class="font-semibold text-stark-white">Vanilla JavaScript</dt>
+          <dd class="mt-1 text-slate-ash">Lorem ipsum dolor sit amet.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="developers" class="border-t border-hairline bg-charcoal px-6 py-14 sm:px-10 sm:py-20 lg:px-16"
+    aria-labelledby="developers-title">
     <div class="mx-auto w-full max-w-240">
       <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-maroon">The team</p>
       <h2 id="developers-title" class="mb-3 text-3xl font-bold sm:text-4xl">Meet the developers</h2>
-      <p class="mb-9 max-w-2xl text-ink-muted">This section is ready for the team’s names, roles, and introductions. Replace each placeholder with the developers’ approved details.</p>
+      <p class="mb-9 max-w-2xl text-slate-ash">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod
+        tempor incididunt.</p>
+
+      <div role="img" aria-label="Group photo pending"
+        class="mb-6 flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-lg border border-hairline bg-[#242424] text-sm font-semibold uppercase tracking-widest text-amber sm:aspect-[16/9]">
+        Placeholder
+      </div>
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <article class="rounded-xl border border-border-light bg-white p-4 text-ink shadow-sm transition duration-300 ease-in-out hover:scale-[1.02] hover:border-gold hover:shadow-md hover:shadow-gold/20">
-          <div class="mb-5 flex aspect-4/3 items-center justify-center rounded-lg bg-gold-muted text-5xl font-bold text-maroon" aria-hidden="true">?</div>
-          <p class="mb-1 font-mono text-xs uppercase tracking-widest text-maroon">Developer 01</p>
-          <h3 class="text-xl font-semibold">Name coming soon</h3>
-          <p class="mt-1 text-sm text-ink-muted">Role or area of focus</p>
-          <p class="mt-4 border-t border-border-light pt-4 text-sm leading-relaxed text-ink-muted">Add a short introduction describing this developer’s contribution to Estribo.</p>
+        <article
+          class="rounded-lg border border-hairline bg-obsidian/10 p-4 shadow-sm backdrop-blur-xl transition duration-300 ease-in-out hover:scale-[1.02] hover:border-amber hover:shadow-md hover:shadow-amber">
+          <div class="mb-5 flex aspect-[4/3] items-center justify-center bg-[#242424] text-sm font-semibold text-amber">
+            Placeholder</div>
+          <p class="mb-1 font-mono text-xs uppercase tracking-widest text-amber">Project Manager</p>
+          <h3 class="text-xl font-semibold">Shan Ren</h3>
+          <p class="mt-1 text-sm text-slate-ash">Lorem ipsum dolor sit amet.</p>
+          <p class="mt-4 border-t border-hairline pt-4 text-sm leading-relaxed text-slate-ash">Lorem ipsum dolor sit
+            amet, consectetur adipiscing elit.</p>
         </article>
-        <article class="rounded-xl border border-border-light bg-white p-4 text-ink shadow-sm transition duration-300 ease-in-out hover:scale-[1.02] hover:border-gold hover:shadow-md hover:shadow-gold/20">
-          <div class="mb-5 flex aspect-4/3 items-center justify-center rounded-lg bg-gold-muted text-5xl font-bold text-maroon" aria-hidden="true">?</div>
-          <p class="mb-1 font-mono text-xs uppercase tracking-widest text-maroon">Developer 02</p>
-          <h3 class="text-xl font-semibold">Name coming soon</h3>
-          <p class="mt-1 text-sm text-ink-muted">Role or area of focus</p>
-          <p class="mt-4 border-t border-border-light pt-4 text-sm leading-relaxed text-ink-muted">Add a short introduction describing this developer’s contribution to Estribo.</p>
+        <article
+          class="rounded-lg border border-hairline bg-obsidian/10 p-4 shadow-sm backdrop-blur-xl transition duration-300 ease-in-out hover:scale-[1.02] hover:border-amber hover:shadow-md hover:shadow-amber">
+          <div class="mb-5 flex aspect-[4/3] items-center justify-center bg-[#242424] text-sm font-semibold text-amber">
+            Placeholder</div>
+          <p class="mb-1 font-mono text-xs uppercase tracking-widest text-amber">Lead Developer • Backend</p>
+          <h3 class="text-xl font-semibold">Gabriel</h3>
+          <p class="mt-1 text-sm text-slate-ash">Lorem ipsum dolor sit amet.</p>
+          <p class="mt-4 border-t border-hairline pt-4 text-sm leading-relaxed text-slate-ash">Lorem ipsum dolor sit
+            amet, consectetur adipiscing elit.</p>
         </article>
-        <article class="rounded-xl border border-border-light bg-white p-4 text-ink shadow-sm transition duration-300 ease-in-out hover:scale-[1.02] hover:border-gold hover:shadow-md hover:shadow-gold/20">
-          <div class="mb-5 flex aspect-4/3 items-center justify-center rounded-lg bg-gold-muted text-5xl font-bold text-maroon" aria-hidden="true">?</div>
-          <p class="mb-1 font-mono text-xs uppercase tracking-widest text-maroon">Developer 03</p>
-          <h3 class="text-xl font-semibold">Name coming soon</h3>
-          <p class="mt-1 text-sm text-ink-muted">Role or area of focus</p>
-          <p class="mt-4 border-t border-border-light pt-4 text-sm leading-relaxed text-ink-muted">Add a short introduction describing this developer’s contribution to Estribo.</p>
+        <article
+          class="rounded-lg border border-hairline bg-obsidian/10 p-4 shadow-sm backdrop-blur-xl transition duration-300 ease-in-out hover:scale-[1.02] hover:border-amber hover:shadow-md hover:shadow-amber">
+          <div class="mb-5 flex aspect-[4/3] items-center justify-center bg-[#242424] text-sm font-semibold text-amber">
+            Placeholder</div>
+          <p class="mb-1 font-mono text-xs uppercase tracking-widest text-amber">Developer • Frontend</p>
+          <h3 class="text-xl font-semibold">Jomari</h3>
+          <p class="mt-1 text-sm text-slate-ash">Lorem ipsum dolor sit amet.</p>
+          <p class="mt-4 border-t border-hairline pt-4 text-sm leading-relaxed text-slate-ash">Lorem ipsum dolor sit
+            amet, consectetur adipiscing elit.</p>
         </article>
-        <article class="rounded-xl border border-border-light bg-white p-4 text-ink shadow-sm transition duration-300 ease-in-out hover:scale-[1.02] hover:border-gold hover:shadow-md hover:shadow-gold/20">
-          <div class="mb-5 flex aspect-4/3 items-center justify-center rounded-lg bg-gold-muted text-5xl font-bold text-maroon" aria-hidden="true">?</div>
-          <p class="mb-1 font-mono text-xs uppercase tracking-widest text-maroon">Developer 04</p>
-          <h3 class="text-xl font-semibold">Name coming soon</h3>
-          <p class="mt-1 text-sm text-ink-muted">Role or area of focus</p>
-          <p class="mt-4 border-t border-border-light pt-4 text-sm leading-relaxed text-ink-muted">Add a short introduction describing this developer’s contribution to Estribo.</p>
+        <article
+          class="rounded-lg border border-hairline bg-obsidian/10 p-4 shadow-sm backdrop-blur-xl transition duration-300 ease-in-out hover:scale-[1.02] hover:border-amber hover:shadow-md hover:shadow-amber">
+          <div class="mb-5 flex aspect-[4/3] items-center justify-center bg-[#242424] text-sm font-semibold text-amber">
+            Placeholder</div>
+          <p class="mb-1 font-mono text-xs uppercase tracking-widest text-amber">Technical Writer</p>
+          <h3 class="text-xl font-semibold">K-net</h3>
+          <p class="mt-1 text-sm text-slate-ash">Lorem ipsum dolor sit amet.</p>
+          <p class="mt-4 border-t border-hairline pt-4 text-sm leading-relaxed text-slate-ash">Lorem ipsum dolor sit
+            amet, consectetur adipiscing elit.</p>
         </article>
       </div>
     </div>
   </section>
 
-  <footer class="border-t border-border-light bg-surface-light px-6 py-8 text-ink-muted sm:px-10 lg:px-16">
-    <div class="mx-auto flex w-full max-w-240 flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
-      <p>Estribo · PUV Fare Tracker</p>
-      <p>Sample fare rates only. Not official transportation fare information.</p>
-    </div>
-  </footer>
 </div>
+{% endblock %}
+
+{% block footer %}
+<footer class="border-t border-hairline bg-obsidian px-6 py-8 sm:px-10 lg:px-16">
+  <div
+    class="mx-auto flex w-full max-w-240 flex-col gap-3 text-sm text-slate-ash sm:flex-row sm:items-center sm:justify-between">
+    <p>Estribo · PUV Fare Tracker</p>
+    <p>Sample routes and fares only. Verify details with official transport sources.</p>
+  </div>
+</footer>
 {% endblock %}
