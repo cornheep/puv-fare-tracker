@@ -8,16 +8,16 @@
 </head>
 <body data-page="{{ request.path }}" class="flex min-h-screen flex-col font-sans leading-normal text-ink">
   
-  <header class="sticky top-0 z-50 -mb-16 w-full border-b border-white/10 bg-maroon/95 text-white shadow-lg shadow-maroon-dark/10 backdrop-blur-xl">
+  <header class="site-header sticky top-0 z-50 -mb-16 w-full border-b border-white/10 bg-maroon text-white shadow-lg shadow-maroon-dark/10 backdrop-blur-xl">
 
-    <div class="mx-auto flex max-w-240  justify-between gap-2 px-4 py-3 max-[760px]:h-16">
+    <div class="mx-auto flex min-h-16 w-full max-w-240 items-center justify-between gap-3 px-4 py-2 sm:px-6">
 
       <a class="flex items-center gap-2 text-xl font-bold tracking-wide text-white no-underline" href="/"><span class="grid h-8 w-8 place-items-center rounded-lg bg-gold text-sm text-maroon-dark">E</span>ESTRIBO</a>
 
       <button
         id="nav-toggle"
         type="button"
-        class="hidden max-[760px]:flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-md transition hover:bg-white/20"
+        class="hidden h-11 w-11 shrink-0 flex-col items-center justify-center gap-1.5 rounded-md transition hover:bg-white/20 max-[900px]:flex"
         aria-controls="mobile-nav"
         aria-expanded="false"
         aria-label="Open navigation">
@@ -26,7 +26,7 @@
         <span class="block h-0.5 w-6 rounded bg-white transition-all duration-300"></span>
       </button>
 
-      <nav class="flex flex-wrap gap-1 max-[760px]:hidden" aria-label="Primary navigation">
+      <nav class="flex items-center gap-1 max-[900px]:hidden" aria-label="Primary navigation">
         <a href="/" class="rounded-md px-3 py-1.5 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/' else '' }}">Home</a>
         <a href="/stops" class="rounded-md px-3 py-1.5 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/stops' else '' }}">Stops</a>
         <a href="/connections" class="rounded-md px-3 py-1.5 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/connections' else '' }}">Connections</a>
@@ -37,7 +37,7 @@
 
       <nav
         id="mobile-nav"
-        class="fixed right-0 top-0 z-60 hidden h-dvh w-[min(18rem,85vw)] translate-x-full border-l border-white/10 bg-maroon-dark/95 px-5 pt-20 shadow-2xl backdrop-blur-xl transition-transform duration-300 ease-in-out max-[760px]:block"
+        class="fixed right-0 top-0 z-60 hidden h-dvh w-[min(20rem,88vw)] translate-x-full border-l border-white/15 bg-maroon-dark px-5 pt-24 shadow-2xl backdrop-blur-xl transition-transform duration-300 ease-in-out"
         aria-label="Mobile navigation"
         aria-hidden="true">
         <a href="/" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/' else '' }}">Home</a>

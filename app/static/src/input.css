@@ -224,22 +224,6 @@
   }
 }
 
-body[data-page="/stops"],
-body[data-page="/connections"],
-body[data-page="/routes"],
-body[data-page="/fare"] {
-  background-color: var(--color-obsidian);
-  color: var(--color-stark-white);
-}
-
-body[data-page="/stops"] header,
-body[data-page="/connections"] header,
-body[data-page="/routes"] header,
-body[data-page="/fare"] header {
-  margin-bottom: 0;
-  background-color: var(--color-obsidian);
-}
-
 body[data-page="/stops"] main,
 body[data-page="/connections"] main,
 body[data-page="/routes"] main,
@@ -248,142 +232,26 @@ body[data-page="/fare"] main {
   max-width: 60rem;
 }
 
-body[data-page="/stops"] main h1,
-body[data-page="/connections"] main h1,
-body[data-page="/routes"] main h1,
-body[data-page="/fare"] main h1,
-body[data-page="/stops"] main h2,
-body[data-page="/connections"] main h2,
-body[data-page="/routes"] main h2,
-body[data-page="/fare"] main h2,
-body[data-page="/stops"] main label,
-body[data-page="/connections"] main label,
-body[data-page="/routes"] main label,
-body[data-page="/fare"] main label {
-  color: var(--color-stark-white);
+@media (max-width: 900px) {
+  .site-header nav[aria-label="Primary navigation"] {
+    display: none;
+  }
+
+  .site-header #nav-toggle {
+    display: flex;
+  }
 }
 
-body[data-page="/stops"] main p,
-body[data-page="/connections"] main p,
-body[data-page="/routes"] main p,
-body[data-page="/fare"] main p,
-body[data-page="/stops"] main .text-slate-600,
-body[data-page="/connections"] main .text-slate-600,
-body[data-page="/routes"] main .text-slate-600,
-body[data-page="/fare"] main .text-slate-600 {
-  color: var(--color-slate-ash);
-}
+@media (max-width: 480px) {
+  .site-header > div {
+    padding-inline: 1rem;
+  }
 
-body[data-page="/stops"] main section,
-body[data-page="/connections"] main section,
-body[data-page="/routes"] main section,
-body[data-page="/fare"] main section {
-  border: 1px solid var(--color-hairline);
-  background-color: var(--color-charcoal);
-  box-shadow: none;
-}
+  #welcome-modal > div {
+    padding: 1.25rem;
+  }
 
-body[data-page="/stops"] main input,
-body[data-page="/connections"] main input,
-body[data-page="/routes"] main input,
-body[data-page="/fare"] main input,
-body[data-page="/stops"] main select,
-body[data-page="/connections"] main select,
-body[data-page="/routes"] main select,
-body[data-page="/fare"] main select {
-  border-color: #52525b;
-  background-color: var(--color-obsidian);
-  color: var(--color-stark-white);
-}
-
-body[data-page="/stops"] main select,
-body[data-page="/connections"] main select,
-body[data-page="/routes"] main select,
-body[data-page="/fare"] main select {
-  color-scheme: dark;
-}
-
-body[data-page="/stops"] main option,
-body[data-page="/connections"] main option,
-body[data-page="/routes"] main option,
-body[data-page="/fare"] main option {
-  background-color: var(--color-charcoal);
-  color: var(--color-stark-white);
-}
-
-body[data-page="/stops"] main option:checked,
-body[data-page="/connections"] main option:checked,
-body[data-page="/routes"] main option:checked,
-body[data-page="/fare"] main option:checked {
-  background-color: var(--color-amber);
-  color: var(--color-obsidian);
-}
-
-body[data-page="/stops"] main input:focus,
-body[data-page="/connections"] main input:focus,
-body[data-page="/routes"] main input:focus,
-body[data-page="/fare"] main input:focus,
-body[data-page="/stops"] main select:focus,
-body[data-page="/connections"] main select:focus,
-body[data-page="/routes"] main select:focus,
-body[data-page="/fare"] main select:focus {
-  outline: 2px solid var(--color-amber);
-  outline-offset: 1px;
-}
-
-body[data-page="/stops"] main th,
-body[data-page="/connections"] main th,
-body[data-page="/routes"] main th,
-body[data-page="/fare"] main th {
-  border-color: var(--color-hairline);
-  background-color: #27272a;
-  color: var(--color-stark-white);
-}
-
-body[data-page="/stops"] main td,
-body[data-page="/connections"] main td,
-body[data-page="/routes"] main td,
-body[data-page="/fare"] main td {
-  border-color: var(--color-hairline);
-  color: var(--color-stark-white);
-}
-
-body[data-page="/stops"] main button,
-body[data-page="/connections"] main button,
-body[data-page="/routes"] main button,
-body[data-page="/fare"] main button {
-  border: 1px solid #52525b;
-  background-color: #3f3f46;
-  color: var(--color-stark-white);
-}
-
-body[data-page="/stops"] main button[type="submit"],
-body[data-page="/connections"] main button[type="submit"],
-body[data-page="/routes"] main button[type="submit"],
-body[data-page="/routes"] main #undo-button,
-body[data-page="/routes"] main #add-stop-button,
-body[data-page="/fare"] main button[type="submit"] {
-  border-color: var(--color-amber);
-  background-color: var(--color-amber);
-  color: var(--color-obsidian);
-  font-weight: 700;
-}
-
-body[data-page="/stops"] main button.bg-red-700,
-body[data-page="/connections"] main button.bg-red-700,
-body[data-page="/routes"] main button.bg-red-700 {
-  border-color: #7f1d1d;
-  background-color: #7f1d1d;
-  color: white;
-}
-
-body[data-page="/stops"] main button:hover,
-body[data-page="/connections"] main button:hover,
-body[data-page="/routes"] main button:hover,
-body[data-page="/fare"] main button:hover {
-  filter: brightness(1.12);
-}
-
-body[data-page="/fare"] #final-fare {
-  color: var(--color-amber);
+  .table-actions {
+    white-space: normal;
+  }
 }

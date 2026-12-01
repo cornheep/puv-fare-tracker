@@ -25,9 +25,12 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!toggle || !close || !menu || !backdrop) return;
 
   const previousBodyOverflow = document.body.style.overflow;
+  let menuHideTimer;
 
   function openMenu() {
-    menu.classList.remove("translate-x-full");
+    window.clearTimeout(menuHideTimer);
+    menu.classList.remove("hidden");
+    requestAnimationFrame(() => menu.classList.remove("translate-x-full"));
     menu.setAttribute("aria-hidden", "false");
     toggle.setAttribute("aria-expanded", "true");
     document.body.style.overflow = "hidden";
@@ -44,6 +47,7 @@ document.addEventListener("DOMContentLoaded", () => {
     backdrop.classList.add("hidden");
     close.classList.add("hidden");
     close.classList.remove("flex");
+    menuHideTimer = window.setTimeout(() => menu.classList.add("hidden"), 300);
   }
 
   toggle.addEventListener("click", openMenu);
@@ -54,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (event.key === "Escape") closeMenu();
   });
   window.addEventListener("resize", () => {
-    if (window.innerWidth > 760) closeMenu();
+    if (window.innerWidth > 900) closeMenu();
   });
 });
 
