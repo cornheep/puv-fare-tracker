@@ -4,6 +4,8 @@
   "description": "PUV Fare Tracker",
   "main": "index.js",
   "scripts": {
+    "build:css": "tailwindcss -i ./app/static/src/input.css -o ./app/static/dist/output.css --minify",
+    "watch:css": "tailwindcss -i ./app/static/src/input.css -o ./app/static/dist/output.css --watch",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {

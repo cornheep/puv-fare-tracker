@@ -1,42 +1,40 @@
 {% extends "base.html" %}
 {% block title %}Connections - PUV Fare Tracker{% endblock %}
 {% block content %}
-<h1 class="mb-2 mt-2 text-2xl font-bold text-slate-900">Connections</h1>
-<p class="text-sm text-slate-600">A connection is the distance in kilometers between two stops. It works in both directions.</p>
+<header class="mb-6 mt-20 border-b border-border-light pb-4">
+  <p class="mb-1 text-xs font-bold uppercase tracking-[0.2em] text-maroon">Network management</p>
+  <h1 class="page-title">Connections</h1>
+  <p class="page-copy mt-1">Set the two-way distance in kilometers between stops.</p>
+</header>
 
-<section class="mb-4 rounded-lg bg-white p-4 shadow-sm">
-  <h2 class="mb-2 text-lg font-semibold" id="form-title">Add a connection</h2>
+<section class="panel mb-5">
+  <h2 class="panel-title mb-2" id="form-title">Add a connection</h2>
   <form id="connection-form" novalidate>
     <input type="hidden" id="connection-id">
 
-    <label class="mb-1 mt-3 block font-semibold" for="stop-a">First stop</label>
-    <select class="w-full rounded-md border border-slate-300 bg-white p-2.5 text-base" id="stop-a" required></select>
-
-    <label class="mb-1 mt-3 block font-semibold" for="stop-b">Second stop</label>
-    <select class="w-full rounded-md border border-slate-300 bg-white p-2.5 text-base" id="stop-b" required></select>
-
-    <label class="mb-1 mt-3 block font-semibold" for="distance">Distance (km)</label>
-    <input class="w-full rounded-md border border-slate-300 bg-white p-2.5 text-base" type="number" id="distance" min="0.01" max="1000" step="0.01" required>
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div><label class="field-label mb-1.5 mt-3 block" for="stop-a">First stop</label><select class="field-control w-full text-base" id="stop-a" required></select></div>
+      <div><label class="field-label mb-1.5 mt-3 block" for="stop-b">Second stop</label><select class="field-control w-full text-base" id="stop-b" required></select></div>
+      <div><label class="field-label mb-1.5 mt-3 block" for="distance">Distance (km)</label><input class="field-control w-full text-base" type="number" id="distance" min="0.01" max="1000" step="0.01" required></div>
+    </div>
 
     <div class="mt-4 flex flex-wrap gap-2">
-      <button class="cursor-pointer rounded-md bg-[#1f3a93] px-4 py-2.5 text-base text-white transition hover:bg-[#162b6e] disabled:cursor-not-allowed disabled:opacity-50" type="submit" id="save-button">Add connection</button>
-      <button class="cursor-pointer rounded-md bg-slate-500 px-4 py-2.5 text-base text-white transition hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-50" type="button" id="cancel-button" hidden>Cancel edit</button>
+      <button class="btn-primary cursor-pointer" type="submit" id="save-button">Add connection</button>
+      <button class="btn-secondary cursor-pointer" type="button" id="cancel-button" hidden>Cancel edit</button>
     </div>
   </form>
 </section>
 
-<section class="mb-4 rounded-lg bg-white p-4 shadow-sm">
-  <h2 class="mb-2 text-lg font-semibold">All connections</h2>
-  <p id="empty-note" class="text-sm text-slate-600" hidden>No connections yet. Add one above.</p>
-  <div class="overflow-x-auto">
-    <table class="w-full border-collapse">
+<section class="panel mb-5">
+  <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
+    <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-maroon">Network links</p><h2 class="panel-title">All connections</h2></div>
+    <p id="empty-note" class="text-sm text-ink-muted" hidden>No connections yet. Add one above.</p>
+  </div>
+  <div class="table-shell">
+    <table class="data-table">
       <thead>
         <tr>
-          <th class="border-b border-slate-200 bg-indigo-50 px-2 py-2 text-left">ID</th>
-          <th class="border-b border-slate-200 bg-indigo-50 px-2 py-2 text-left">First stop</th>
-          <th class="border-b border-slate-200 bg-indigo-50 px-2 py-2 text-left">Second stop</th>
-          <th class="border-b border-slate-200 bg-indigo-50 px-2 py-2 text-left">Distance (km)</th>
-          <th class="border-b border-slate-200 bg-indigo-50 px-2 py-2 text-left">Actions</th>
+          <th>ID</th><th>First stop</th><th>Second stop</th><th>Distance (km)</th><th>Actions</th>
         </tr>
       </thead>
       <tbody id="connections-body"></tbody>

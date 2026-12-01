@@ -18,7 +18,7 @@ let selectedStopIds = [];
 function makeCell(text) {
   const cell = document.createElement("td");
   cell.textContent = text;
-  cell.className = "border-b border-slate-200 px-2 py-2 align-top";
+  cell.className = "align-top";
   return cell;
 }
 
@@ -89,7 +89,7 @@ function renderSelected() {
     item.appendChild(up);
     item.appendChild(down);
     item.appendChild(makeButton("Remove", "rounded-md bg-red-700 px-2.5 py-1.5 text-sm text-white hover:bg-red-800", () => removeStop(index)));
-    item.className = "mb-1 flex flex-wrap items-center gap-1.5 rounded-md bg-slate-100 px-2 py-1.5";
+    item.className = "mb-1 flex flex-wrap items-center gap-1.5 rounded-lg border border-border-light bg-elevated-light px-3 py-2";
     selectedList.appendChild(item);
   });
 
@@ -140,16 +140,16 @@ function renderRoutes(routes) {
     const stopsCell = makeCell(route.stops.map((stop) => stop.name).join(" \u2192 "));
     if (route.unconnected_pairs.length > 0) {
       const warning = document.createElement("div");
-      warning.className = "mt-1 rounded-md bg-amber-50 px-2 py-1 text-sm text-amber-900";
+      warning.className = "mt-1 rounded-md bg-gold-muted px-2 py-1 text-sm text-maroon-dark";
       warning.textContent = "No connection yet: " + route.unconnected_pairs.join("; ");
       stopsCell.appendChild(warning);
     }
     row.appendChild(stopsCell);
 
     const actions = document.createElement("td");
-    actions.className = "whitespace-nowrap space-x-1 border-b border-slate-200 px-2 py-2 align-top";
-    actions.appendChild(makeButton("Edit", "rounded-md bg-slate-500 px-2.5 py-1.5 text-sm text-white hover:bg-slate-600", () => startEdit(route)));
-    actions.appendChild(makeButton("Delete", "rounded-md bg-red-700 px-2.5 py-1.5 text-sm text-white hover:bg-red-800", () => deleteRoute(route)));
+    actions.className = "table-actions align-top";
+    actions.appendChild(makeButton("Edit", "btn-secondary", () => startEdit(route)));
+    actions.appendChild(makeButton("Delete", "btn-danger", () => deleteRoute(route)));
     row.appendChild(actions);
 
     tableBody.appendChild(row);

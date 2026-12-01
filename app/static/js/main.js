@@ -131,8 +131,8 @@ function showMessage(text, isError = false) {
   const box = document.getElementById("message");
   box.textContent = text;
   box.className = isError
-    ? "mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-red-900"
-    : "mb-4 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-green-900";
+    ? "notice-error mb-4 rounded-lg border px-4 py-3"
+    : "notice-success mb-4 rounded-lg border px-4 py-3";
   box.hidden = false;
 }
 

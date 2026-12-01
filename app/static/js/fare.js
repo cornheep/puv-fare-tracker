@@ -31,7 +31,7 @@ function addCells(row, values) {
   for (const value of values) {
     const cell = document.createElement("td");
     cell.textContent = value;
-    cell.className = "border-b border-slate-200 px-2 py-2 align-top";
+    cell.className = "align-top";
     row.appendChild(cell);
   }
 }
