@@ -202,6 +202,10 @@
     white-space: nowrap;
   }
 
+  .table-actions > button + button {
+    margin-left: 0.5rem;
+  }
+
   .table-actions .btn-secondary,
   .table-actions .btn-danger {
     min-height: 2rem;
