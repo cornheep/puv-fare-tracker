@@ -164,5 +164,15 @@ cancelButton.addEventListener("click", () => {
   clearMessage();
 });
 
+window.addEventListener("undo:complete", (event) => {
+  const affected = event.detail.affected;
+  if (affected.includes("stops")) {
+    loadStops();
+  }
+  if (affected.includes("connections")) {
+    loadConnections();
+  }
+});
+
 loadStops();
 loadConnections();

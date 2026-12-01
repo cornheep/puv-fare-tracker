@@ -1,4 +1,22 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const undoButton = document.getElementById("undo-button");
+  if (undoButton) {
+    undoButton.addEventListener("click", async () => {
+      if (undoButton.disabled) return;
+      undoButton.disabled = true;
+      undoButton.setAttribute("aria-busy", "true");
+      const result = await apiRequest("/api/undo", "POST");
+      if (!result.success) {
+        showMessage(result.error, true);
+      } else {
+        showMessage(result.message);
+        window.dispatchEvent(new CustomEvent("undo:complete", { detail: result.data }));
+      }
+      undoButton.disabled = false;
+      undoButton.removeAttribute("aria-busy");
+    });
+  }
+
   const toggle = document.getElementById("nav-toggle");
   const close = document.getElementById("nav-close");
   const menu = document.getElementById("mobile-nav");

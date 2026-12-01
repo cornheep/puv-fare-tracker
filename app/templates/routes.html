@@ -1,7 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Routes - PUV Fare Tracker{% endblock %}
 {% block content %}
-<h1 class="mb-2 mt-2 text-2xl font-bold text-slate-900">Routes</h1>
+<div class="mb-2 mt-2 flex items-center justify-between gap-4">
+  <h1 class="text-2xl font-bold text-slate-900">Routes</h1>
+  <button
+    id="undo-button"
+    type="button"
+    class="shrink-0 rounded-md bg-[#1f3a93] px-4 py-2.5 text-base text-white transition hover:bg-[#162b6e] disabled:cursor-not-allowed disabled:opacity-50"
+    aria-label="Undo the latest change">
+    Undo
+  </button>
+</div>
 <p class="text-sm text-slate-600">A route is an ordered list of at least two stops. Each pair of neighboring stops needs a connection to calculate a fare.</p>
 
 <section class="mb-4 rounded-lg bg-white p-4 shadow-sm">
