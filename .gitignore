@@ -2,3 +2,7 @@
 __pycache__/
 *.py[cod]
 instance/*.db
+app/__pycache__/__init__.cpython-312.pyc
+app/__pycache__/__init__.cpython-312.pyc
+app/__pycache__/routes.cpython-312.pyc
+app/__pycache__/structures.cpython-312.pyc
