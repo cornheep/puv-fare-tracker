@@ -5,7 +5,7 @@
 <div class="overflow-hidden bg-surface-dark text-chalk">
   <section class="relative flex min-h-screen items-center overflow-hidden" aria-labelledby="about-title">
     <img class="absolute inset-0 h-full w-full object-cover object-center"
-      src="{{ url_for('static', filename='images/Home_carousel1.png') }}"
+      src="{{ url_for('static', filename='images/jeep1.jpg') }}"
       alt="A line of colorful public utility jeepneys on a city street">
     <div class="absolute w-[50%] inset-0 bg-linear-to-r from-maroon-deep via-maroon-deep/90 to-transparent" aria-hidden="true"></div>
 
@@ -23,9 +23,10 @@
     </div>
   </section>
 
-  <section id="mission" class="border-t border-border-light bg-surface-light px-6 py-14 text-ink sm:px-10 sm:py-20 lg:px-16"
+  <section id="mission" class="relative isolate overflow-hidden border-t border-border-light bg-surface-light px-6 py-14 text-ink sm:px-10 sm:py-20 lg:px-16"
     aria-labelledby="project-title">
-    <div class="mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[1fr_1.2fr] md:gap-16">
+
+    <div class="relative z-10 mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[1fr_1.2fr] md:gap-16">
       <div>
         <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-maroon">The project</p>
         <h2 id="project-title" class="text-3xl font-bold text-ink sm:text-4xl">Making a journey easier to understand.</h2>
@@ -38,7 +39,7 @@
       </div>
     </div>
 
-    <div class="mx-auto mt-12 grid w-full max-w-240 gap-4 sm:grid-cols-3">
+    <div class="relative z-10 mx-auto mt-12 grid w-full max-w-240 gap-4 sm:grid-cols-3">
       <article class="rounded-xl border border-border-light border-t-2 border-t-gold bg-white p-5 text-ink shadow-sm">
         <p class="mb-2 font-mono text-sm text-maroon">01 / NETWORK</p>
         <h3 class="mb-2 text-xl font-semibold">Stops & connections</h3>

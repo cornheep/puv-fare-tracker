@@ -43,6 +43,36 @@
     background-size: cover;
   }
 
+  html {
+    scrollbar-color: var(--color-maroon) var(--color-elevated-light);
+    scrollbar-width: thin;
+  }
+
+  html::-webkit-scrollbar {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  html::-webkit-scrollbar-track {
+    background: var(--color-elevated-light);
+    background: var(--color-maroon-dark);
+
+  }
+
+  html::-webkit-scrollbar-thumb {
+    border: 3px solid var(--color-elevated-light);
+    border-radius: 9999px;
+    background: var(--color-maroon);
+  }
+
+  html::-webkit-scrollbar-thumb:hover {
+    background: var(--color-maroon-light);
+  }
+
+  html::-webkit-scrollbar-corner {
+    background: var(--color-elevated-light);
+  }
+
   *,
   ::before,
   ::after {
