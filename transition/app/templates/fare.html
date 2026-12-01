@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Fare Calculator - PUV Fare Tracker{% endblock %}
+{% block content %}
+<header class="mb-6 mt-20 border-b border-border-light pb-4">
+  <p class="mb-1 text-xs font-bold uppercase tracking-[0.2em] text-maroon">Trip estimate</p>
+  <h1 class="page-title">Fare Calculator</h1>
+  <p class="page-copy mt-1" id="rate-note">Sample rates for demonstration only. These are not official transportation fare rates.</p>
+</header>
+
+<section class="panel mb-5">
+  <form id="fare-form" novalidate>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div><label class="field-label mb-1.5 mt-3 block" for="route-select">Route</label><select class="field-control w-full text-base" id="route-select" required></select></div>
+      <div><label class="field-label mb-1.5 mt-3 block" for="category-select">Passenger category</label><select class="field-control w-full text-base" id="category-select" required></select></div>
+    </div>
+
+    <div class="mt-4 flex flex-wrap gap-2">
+      <button class="btn-primary cursor-pointer" type="submit">Calculate fare</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel mb-5" id="result-panel" hidden>
+  <p class="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-maroon">Your estimate</p>
+  <h2 class="panel-title mb-2">Fare breakdown</h2>
+  <p id="result-route" class="mb-4 text-ink-muted"></p>
+
+  <div class="overflow-x-auto">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>From</th><th>To</th><th>Distance (km)</th>
+        </tr>
+      </thead>
+      <tbody id="segments-body"></tbody>
+    </table>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full border-collapse">
+      <tbody id="breakdown-body"></tbody>
+    </table>
+  </div>
+
+  <p class="my-4 rounded-xl bg-gold-muted px-4 py-3 text-xl font-bold text-maroon-dark" id="final-fare"></p>
+  <p class="text-sm text-ink-muted" id="result-note"></p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/fare.js') }}"></script>
+{% endblock %}

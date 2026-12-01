@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Stops - PUV Fare Tracker{% endblock %}
+{% block content %}
+<header class="mb-6 mt-20 border-b border-border-light pb-4">
+  <p class="mb-1 text-xs font-bold uppercase tracking-[0.2em] text-maroon">Network management</p>
+  <h1 class="page-title">Stops</h1>
+  <p class="page-copy mt-1">Manage the places that make up your transit network.</p>
+</header>
+
+<section class="panel mb-5">
+  <h2 class="panel-title mb-2" id="form-title">Add a stop</h2>
+  <form id="stop-form" novalidate>
+    <input type="hidden" id="stop-id">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="field-label mb-1.5 mt-3 block" for="stop-name">Name</label>
+        <input class="field-control w-full text-base" type="text" id="stop-name" maxlength="100" required>
+      </div>
+      <div>
+        <label class="field-label mb-1.5 mt-3 block" for="stop-description">Description <span class="font-normal text-ink-muted">(optional)</span></label>
+        <input class="field-control w-full text-base" type="text" id="stop-description" maxlength="255">
+      </div>
+    </div>
+
+    <div class="mt-4 flex flex-wrap gap-2">
+      <button class="btn-primary cursor-pointer" type="submit" id="save-button">Add stop</button>
+      <button class="btn-secondary cursor-pointer" type="button" id="cancel-button" hidden>Cancel edit</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel mb-5">
+  <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
+    <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-maroon">Directory</p><h2 class="panel-title">All stops</h2></div>
+    <p id="empty-note" class="text-sm text-ink-muted" hidden>No stops yet. Add one above.</p>
+  </div>
+  <div class="table-shell">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th><th>Name</th><th>Description</th><th>Connections</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="stops-body"></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/stops.js') }}"></script>
+{% endblock %}

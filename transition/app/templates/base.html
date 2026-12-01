@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" class="{% block html_class %}{% endblock %}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}PUV Fare Tracker{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dist/output.css') }}">
+</head>
+<body data-page="{{ request.path }}" class="flex min-h-screen flex-col font-sans leading-normal text-ink">
+  
+  <header class="site-header sticky top-0 z-50 -mb-16 w-full border-b border-white/10 bg-maroon text-white shadow-lg shadow-maroon-dark/10 backdrop-blur-xl">
+
+    <div class="mx-auto flex min-h-16 w-full max-w-240 items-center justify-between gap-3 px-4 py-2 sm:px-6">
+
+      <a class="flex items-center gap-2 text-xl font-bold tracking-wide text-white no-underline" href="/"><span class="grid h-8 w-8 place-items-center rounded-lg bg-gold text-sm text-maroon-dark">E</span>ESTRIBO</a>
+
+      <button
+        id="nav-toggle"
+        type="button"
+        class="hidden h-11 w-11 shrink-0 flex-col items-center justify-center gap-1.5 rounded-md transition hover:bg-white/20 max-[900px]:flex"
+        aria-controls="mobile-nav"
+        aria-expanded="false"
+        aria-label="Open navigation">
+        <span class="block h-0.5 w-6 rounded bg-white transition-all duration-300"></span>
+        <span class="block h-0.5 w-6 rounded bg-white transition-all duration-300"></span>
+        <span class="block h-0.5 w-6 rounded bg-white transition-all duration-300"></span>
+      </button>
+
+      <nav class="flex items-center gap-1 max-[900px]:hidden" aria-label="Primary navigation">
+        <a href="/" class="rounded-md px-3 py-1.5 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/' else '' }}">Home</a>
+        <a href="/stops" class="rounded-md px-3 py-1.5 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/stops' else '' }}">Stops</a>
+        <a href="/connections" class="rounded-md px-3 py-1.5 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/connections' else '' }}">Connections</a>
+        <a href="/routes" class="rounded-md px-3 py-1.5 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/routes' else '' }}">Routes</a>
+        <a href="/fare" class="rounded-md px-3 py-1.5 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/fare' else '' }}">Fare Calculator</a>
+        <a href="/about" class="rounded-md px-3 py-1.5 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/about' else '' }}">About</a>
+      </nav>
+
+      <nav
+        id="mobile-nav"
+        class="fixed right-0 top-0 z-60 hidden h-dvh w-[min(20rem,88vw)] translate-x-full border-l border-white/15 bg-maroon-dark px-5 pt-24 shadow-2xl backdrop-blur-xl transition-transform duration-300 ease-in-out"
+        aria-label="Mobile navigation"
+        aria-hidden="true">
+        <a href="/" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/' else '' }}">Home</a>
+        <a href="/stops" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/stops' else '' }}">Stops</a>
+        <a href="/connections" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/connections' else '' }}">Connections</a>
+        <a href="/routes" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/routes' else '' }}">Routes</a>
+        <a href="/fare" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/fare' else '' }}">Fare Calculator</a>
+        <a href="/about" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/about' else '' }}">About</a>
+      </nav>
+
+      <button
+        id="nav-backdrop"
+        type="button"
+        class="fixed inset-0 z-55 hidden bg-black/45"
+        aria-label="Close navigation"></button>
+
+      <button
+        id="nav-close"
+        type="button"
+        class="fixed right-4 top-3 z-70 hidden h-11 w-11 items-center justify-center rounded-md text-3xl leading-none text-white transition hover:bg-white/20"
+        aria-label="Close navigation">&times;</button>
+    </div>
+  </header>
+
+  <main class="{% block main_class %}mx-auto max-w-240 flex-1 p-4{% endblock %}">
+    <div id="message" class="mb-4 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-green-900" role="status" hidden></div>
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block footer %}<footer class="border-t border-maroon-dark bg-maroon-dark px-4 py-6 text-sm text-chalk-muted">
+    <div class="mx-auto flex max-w-240 flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
+      <p>© Estribo · PUV Fare Tracker</p>
+      <a href="/about" class="text-white no-underline transition hover:text-gold">About this project</a>
+    </div>
+  </footer>{% endblock %}
+
+  <div
+    id="welcome-modal"
+    class="fixed inset-0 z-100 hidden items-center justify-center bg-ink/75 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="welcome-title"
+    aria-describedby="welcome-description"
+    aria-hidden="true">
+    <div class="w-full max-w-lg rounded-2xl border border-border-light bg-surface-light p-6 text-ink shadow-2xl sm:p-8">
+
+      <section id="welcome-notice">
+        <p class="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-maroon">DSA PROJECT 101</p>
+        <h2 id="welcome-title" class="mb-4 text-2xl font-bold tracking-tight sm:text-3xl">Before you explore</h2>
+        <p id="welcome-description" class="border-l-4 border-gold pl-4 leading-relaxed text-ink-muted"><span class="font-bold text-ink">Estribo</span> is a school project created for educational and demonstration purposes. No copyright infringement is intended. Third-party names or materials, if present, remain the property of their respective owners.</p>
+        <button id="welcome-next" type="button" class="mt-8 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-maroon px-5 py-3 font-semibold text-white transition hover:bg-maroon-dark focus:outline-none focus:ring-2 focus:ring-maroon focus:ring-offset-2 focus:ring-offset-surface-light sm:w-auto">
+          Next
+        </button>
+      </section>
+
+      <section id="welcome-summary" class="hidden" aria-labelledby="summary-title">
+        <p class="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-maroon">Quick guide</p>
+        <h2 id="summary-title" class="mb-4 text-2xl font-bold tracking-tight sm:text-3xl">What you can do</h2>
+        <p id="summary-description" class="mb-5 border-l-4 border-gold pl-4 leading-relaxed text-ink-muted">Manage public-utility-vehicle stops, connect them with distances, build routes, and estimate sample fares. Fare values are illustrative and are not official rates.</p>
+        <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-border-light p-3 text-sm text-ink-muted">
+          <input id="welcome-skip" type="checkbox" class="mt-0.5 h-4 w-4 accent-maroon">
+          <span>Don’t show this welcome message again on this device</span>
+        </label>
+        <button id="welcome-continue" type="button" class="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-maroon px-5 py-3 font-semibold text-white transition hover:bg-maroon-dark focus:outline-none focus:ring-2 focus:ring-maroon focus:ring-offset-2 focus:ring-offset-surface-light">
+          Continue to the website
+        </button>
+      </section>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
