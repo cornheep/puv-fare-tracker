@@ -1,0 +1,22 @@
+services:
+  estribo:
+    build: .
+    restart: unless-stopped
+    init: true
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    ports:
+      - "${APP_PORT:-4000}:4000"
+    environment:
+      DATABASE_PATH: /data/puv_fare_tracker.db
+    volumes:
+      - ./instance:/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; socket.create_connection(('127.0.0.1', 4000), timeout=3).close()"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
