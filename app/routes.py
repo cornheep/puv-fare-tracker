@@ -362,11 +362,16 @@ def delete_stop(stop_id):
     if stop is None:
         return error("Stop not found.", 404)
 
-    for route in routes_by_id.values():
-        if route["stops"].contains(stop_id):
+    affected_routes = [
+        route_snapshot(route)
+        for route in routes_by_id.values()
+        if route["stops"].contains(stop_id)
+    ]
+    for route in affected_routes:
+        if len(route["stop_ids"]) <= 2:
             return error(
-                f'This stop is used by the route "{route["name"]}". '
-                "Remove it from the route first.",
+                f'Deleting this stop would leave the route "{route["name"]}" '
+                "with fewer than 2 stops. Edit or delete that route first.",
                 409,
             )
 
@@ -378,6 +383,11 @@ def delete_stop(stop_id):
                 "WHERE stop_a_id = ? OR stop_b_id = ?",
                 (stop_id, stop_id),
             ).fetchall()
+            for route in affected_routes:
+                remaining_stop_ids = [
+                    route_id for route_id in route["stop_ids"] if route_id != stop_id
+                ]
+                save_route_stops(conn, route["id"], remaining_stop_ids)
             conn.execute("DELETE FROM stops WHERE id = ?", (stop_id,))
     except sqlite3.IntegrityError:
         return error("This stop is still used by a route.", 409)
@@ -386,11 +396,16 @@ def delete_stop(stop_id):
 
     graph.remove_vertex(stop_id)
     del stops_by_id[stop_id]
+    for route in affected_routes:
+        routes_by_id[route["id"]]["stops"] = LinkedList.from_list(
+            [route_id for route_id in route["stop_ids"] if route_id != stop_id]
+        )
     undo_stack.push(
         {
             "action": "delete_stop",
             "stop": dict(stop),
             "connections": [dict(row) for row in rows],
+            "routes": affected_routes,
         }
     )
     return success(message="Stop deleted.")
@@ -617,6 +632,8 @@ def undo():
                         for row in action["connections"]
                     ],
                 )
+                for route in action.get("routes", []):
+                    save_route_stops(conn, route["id"], route["stop_ids"])
                 description = f'Deleted stop "{stop["name"]}"'
             elif action_type == "add_connection":
                 connection = action["connection"]
@@ -693,6 +710,8 @@ def undo():
             graph.add_edge(
                 connection["stop_a_id"], connection["stop_b_id"], connection["distance_km"]
             )
+        for route in action.get("routes", []):
+            routes_by_id[route["id"]]["stops"] = LinkedList.from_list(route["stop_ids"])
     elif action_type in {"add_connection", "delete_connection", "edit_connection"}:
         connection = action.get("connection", action.get("before"))
         if action_type == "add_connection":

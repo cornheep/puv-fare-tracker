@@ -89,6 +89,43 @@ class UndoApiTests(unittest.TestCase):
         self.assertEqual(tuple(restored_connection), (connection_id, 1, new_stop_id, 4.0))
         self.assertEqual(routes.graph.get_distance(1, new_stop_id), 4.0)
 
+    def test_delete_stop_removes_route_references_and_undo_restores_them(self):
+        status, result = self.request_json("DELETE", "/api/stops/1")
+
+        self.assertEqual(status, 200)
+        self.assertFalse(self.query("SELECT id FROM stops WHERE id = 1"))
+        self.assertEqual(routes.routes_by_id[1]["stops"].to_list(), [2, 3, 4])
+        self.assertEqual(routes.routes_by_id[2]["stops"].to_list(), [5, 6])
+        self.assertFalse(self.query("SELECT stop_id FROM route_stops WHERE stop_id = 1"))
+
+        status, _ = self.request_json("POST", "/api/undo")
+
+        self.assertEqual(status, 200)
+        self.assertEqual(routes.routes_by_id[1]["stops"].to_list(), [1, 2, 3, 4])
+        self.assertEqual(routes.routes_by_id[2]["stops"].to_list(), [1, 5, 6])
+        self.assertEqual(
+            [tuple(row) for row in self.query(
+                "SELECT route_id, stop_id, position FROM route_stops "
+                "WHERE route_id IN (1, 2) ORDER BY route_id, position"
+            )],
+            [(1, 1, 1), (1, 2, 2), (1, 3, 3), (1, 4, 4), (2, 1, 1), (2, 5, 2), (2, 6, 3)],
+        )
+
+    def test_stop_delete_is_blocked_if_it_would_leave_route_with_one_stop(self):
+        self.request_json(
+            "POST",
+            "/api/routes",
+            {"name": "Two-stop route", "description": "", "stop_ids": [1, 2]},
+        )
+        initial_history = self.history_size()
+
+        status, result = self.request_json("DELETE", "/api/stops/1")
+
+        self.assertEqual(status, 409)
+        self.assertIn('route "Two-stop route"', result["error"])
+        self.assertEqual(self.history_size(), initial_history)
+        self.assertTrue(self.query("SELECT id FROM stops WHERE id = 1"))
+
     def test_add_edit_and_delete_connection_undo(self):
         status, result = self.request_json(
             "POST", "/api/connections", {"stop_a_id": 1, "stop_b_id": 3, "distance_km": 2.4}

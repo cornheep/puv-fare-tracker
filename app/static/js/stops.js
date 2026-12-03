@@ -75,7 +75,9 @@ async function loadStops() {
 }
 
 async function deleteStop(stop) {
-  const question = 'Delete the stop "' + stop.name + '"? Its connections will also be removed.';
+  const question =
+    'Delete the stop "' + stop.name + '"? Its connections and saved-route entries will be removed. ' +
+    "Routes must retain at least two stops.";
   if (!confirm(question)) {
     return;
   }
