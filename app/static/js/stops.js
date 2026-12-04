@@ -1,4 +1,8 @@
 const form = document.getElementById("stop-form");
+const modal = document.getElementById("stop-modal");
+const openAddButton = document.getElementById("open-add-stop");
+const closeModalButton = document.getElementById("modal-close-button");
+const editModeButton = document.getElementById("toggle-edit-mode");
 const idField = document.getElementById("stop-id");
 const nameField = document.getElementById("stop-name");
 const descriptionField = document.getElementById("stop-description");
@@ -7,11 +11,15 @@ const saveButton = document.getElementById("save-button");
 const cancelButton = document.getElementById("cancel-button");
 const tableBody = document.getElementById("stops-body");
 const emptyNote = document.getElementById("empty-note");
+const actionsCol = document.getElementById("stop-actions-col");
+const actionsHeader = document.getElementById("stop-actions-header");
+let editMode = false;
 
-function makeCell(text, className = "") {
+function makeCell(text, stop = null, className = "") {
   const cell = document.createElement("td");
   cell.textContent = text;
   cell.className = `align-top ${className}`.trim();
+
   return cell;
 }
 
@@ -24,12 +32,32 @@ function makeButton(label, className, onClick) {
   return button;
 }
 
+function openModal() {
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.classList.add("overflow-hidden");
+  window.requestAnimationFrame(() => nameField.focus());
+}
+
+function closeModal() {
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+  modal.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("overflow-hidden");
+}
+
 function resetForm() {
   form.reset();
   idField.value = "";
   formTitle.textContent = "Add a stop";
   saveButton.textContent = "Add stop";
-  cancelButton.hidden = true;
+}
+
+function closeAndReset() {
+  resetForm();
+  closeModal();
+  clearMessage();
 }
 
 function startEdit(stop) {
@@ -39,9 +67,7 @@ function startEdit(stop) {
   descriptionField.value = stop.description;
   formTitle.textContent = "Edit stop #" + stop.id;
   saveButton.textContent = "Save changes";
-  cancelButton.hidden = false;
-  form.scrollIntoView({ behavior: "smooth" });
-  nameField.focus();
+  openModal();
 }
 
 function renderStops(stops) {
@@ -50,16 +76,34 @@ function renderStops(stops) {
 
   for (const stop of stops) {
     const row = document.createElement("tr");
-    row.appendChild(makeCell(stop.id));
-    row.appendChild(makeCell(stop.name));
-    row.appendChild(makeCell(stop.description));
-    row.appendChild(makeCell(stop.connection_count));
+    row.appendChild(makeCell(stop.id, stop));
+    row.appendChild(makeCell(stop.name, stop));
+    row.appendChild(makeCell(stop.description, stop));
+    row.appendChild(makeCell(stop.connection_count, stop));
 
     const actions = document.createElement("td");
-    actions.className = "table-actions align-top";
-    actions.appendChild(makeButton("Edit", "btn-secondary", () => startEdit(stop)));
-    actions.appendChild(makeButton("Delete", "btn-danger", () => deleteStop(stop)));
-    row.appendChild(actions);
+    actions.className = "table-actions align-top text-right";
+
+    if (editMode) {
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.className = "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-maroon/20 bg-white text-maroon transition hover:border-maroon hover:bg-maroon hover:text-white focus:outline-none focus:ring-2 focus:ring-maroon/30";
+      editButton.setAttribute("aria-label", `Edit ${stop.name}`);
+      editButton.title = "Edit stop";
+      editButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>';
+      editButton.addEventListener("click", () => startEdit(stop));
+      actions.appendChild(editButton);
+
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "ml-2 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 bg-white text-red-700 transition hover:border-red-700 hover:bg-red-700 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-200";
+      deleteButton.setAttribute("aria-label", `Delete ${stop.name}`);
+      deleteButton.title = "Delete stop";
+      deleteButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>';
+      deleteButton.addEventListener("click", () => deleteStop(stop));
+      actions.appendChild(deleteButton);
+      row.appendChild(actions);
+    }
 
     tableBody.appendChild(row);
   }
@@ -76,20 +120,43 @@ async function loadStops() {
 
 async function deleteStop(stop) {
   const question = 'Delete the stop "' + stop.name + '"? Its connections will also be removed.';
-  if (!confirm(question)) {
-    return;
-  }
+  if (!confirm(question)) return;
+
   const result = await apiRequest("/api/stops/" + stop.id, "DELETE");
   if (!result.success) {
     showMessage(result.error, true);
     return;
   }
-  if (idField.value === String(stop.id)) {
-    resetForm();
-  }
+  if (idField.value === String(stop.id)) resetForm();
   showMessage(result.message);
   loadStops();
 }
+
+openAddButton.addEventListener("click", () => {
+  resetForm();
+  openModal();
+});
+
+closeModalButton.addEventListener("click", closeAndReset);
+cancelButton.addEventListener("click", closeAndReset);
+
+modal.addEventListener("click", (event) => {
+  if (event.target === modal) closeAndReset();
+});
+
+modal.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeAndReset();
+});
+
+editModeButton.addEventListener("click", () => {
+  editMode = !editMode;
+  editModeButton.classList.toggle("bg-maroon", editMode);
+  editModeButton.classList.toggle("text-white", editMode);
+  editModeButton.setAttribute("aria-pressed", String(editMode));
+  actionsCol.hidden = !editMode;
+  actionsHeader.hidden = !editMode;
+  loadStops();
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -108,19 +175,12 @@ form.addEventListener("submit", async (event) => {
     return;
   }
   showMessage(result.message);
-  resetForm();
+  closeAndReset();
   loadStops();
 });
 
-cancelButton.addEventListener("click", () => {
-  resetForm();
-  clearMessage();
-});
-
 window.addEventListener("undo:complete", (event) => {
-  if (event.detail.affected.includes("stops")) {
-    loadStops();
-  }
+  if (event.detail.affected.includes("stops")) loadStops();
 });
 
 loadStops();
