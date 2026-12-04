@@ -2,11 +2,13 @@
 {% block main_class %}w-full p-0{% endblock %}
 {% block title %}About - PUV Fare Tracker{% endblock %}
 {% block content %}
-<div class="overflow-hidden bg-surface-dark text-chalk">
+<div class="bg-surface-dark text-chalk">
+
   <section class="relative flex min-h-screen items-center overflow-hidden" aria-labelledby="about-title">
     <img class="absolute inset-0 h-full w-full object-cover object-center"
       src="{{ url_for('static', filename='images/Home_carousel1.png') }}"
       alt="A line of colorful public utility jeepneys on a city street">
+
     <div class="absolute inset-y-0 right-0 w-[50%] bg-linear-to-l from-maroon-deep via-maroon-deep/90 to-transparent" aria-hidden="true"></div>
 
     <div class="relative mx-auto flex w-full max-w-7xl justify-end px-6 text-right sm:px-10">
@@ -25,7 +27,9 @@
     </div>
   </section>
 
-  <section id="mission" class="border-t border-border-light bg-surface-light px-6 py-14 text-ink sm:px-10 sm:py-20 lg:px-16"
+  <div class="bg-cover bg-center bg-fixed" style="background-image: linear-gradient(rgba(255, 254, 254, 0.88), rgba(249, 247, 241, 0.88)), url({{ url_for('static', filename='images/logoloop.png') }});">
+
+  <section id="mission" class="relative isolate overflow-hidden border-t border-border-light bg-transparent px-6 py-14 text-ink sm:px-10 sm:py-20 lg:px-16"
     aria-labelledby="project-title">
     <div class="mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[1fr_1.2fr] md:gap-16">
       <div>
@@ -62,7 +66,7 @@
     </div>
   </section>
 
-  <section class="border-t border-border-light bg-surface-light px-6 py-14 text-ink sm:px-10 sm:py-20 lg:px-16"
+  <section class="border-t border-border-light bg-white px-6 py-14 text-ink sm:px-10 sm:py-20 lg:px-16"
     aria-labelledby="goals-title">
     <div class="mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
       <div>
@@ -80,7 +84,7 @@
     </div>
   </section>
 
-  <section class="border-t border-border-light bg-surface-light px-6 py-14 text-ink sm:px-10 sm:py-20 lg:px-16"
+  <section class="border-t border-border-light bg-transparent px-6 py-14 text-ink sm:px-10 sm:py-20 lg:px-16"
     aria-labelledby="audience-title">
     <div class="mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
       <div>
@@ -97,7 +101,7 @@
     </div>
   </section>
 
-  <section class="border-t border-border-light bg-surface-light px-6 py-14 text-ink sm:px-10 sm:py-20 lg:px-16"
+  <section class="border-t border-border-light bg-white px-6 py-14 text-ink sm:px-10 sm:py-20 lg:px-16"
     aria-labelledby="proof-title">
     <div class="mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
       <div>
@@ -113,7 +117,7 @@
     </div>
   </section>
 
-  <section class="border-t border-border-light bg-surface-light px-6 py-14 text-ink sm:px-10 sm:py-20 lg:px-16"
+  <section class="border-t border-border-light bg-transparent px-6 py-14 text-ink sm:px-10 sm:py-20 lg:px-16"
     aria-labelledby="technology-title">
     <div class="mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
       <div>
@@ -145,7 +149,7 @@
     </div>
   </section>
 
-  <section id="developers" class="border-t border-border-light bg-surface-light px-6 py-14 text-ink sm:px-10 sm:py-20 lg:px-16"
+  <section id="developers" class="border-t border-border-light bg-white px-6 py-14 text-ink sm:px-10 sm:py-20 lg:px-16"
     aria-labelledby="developers-title">
     <div class="mx-auto w-full max-w-240">
       <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-maroon">The team</p>
@@ -203,6 +207,7 @@
     </div>
   </section>
 
+  </div>
 </div>
 {% endblock %}
 
