@@ -27,14 +27,28 @@ class UndoApiTests(unittest.TestCase):
     def history_size(self):
         return self.client.get("/api/status").get_json()["data"]["undo_history"]
 
-    def test_undo_button_is_rendered_only_on_routes_page(self):
+    def redo_size(self):
+        return self.client.get("/api/status").get_json()["data"]["redo_history"]
+
+    def test_history_controls_are_rendered_only_on_data_pages(self):
         pages = ["/", "/stops", "/connections", "/routes", "/fare", "/about"]
+        history_pages = {"/stops", "/connections", "/routes"}
         for path in pages:
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)
-                has_undo_button = b'id="undo-button"' in response.data
-                self.assertEqual(has_undo_button, path == "/routes")
+                self.assertEqual(b'id="undo-button"' in response.data, path in history_pages)
+                self.assertEqual(b'id="redo-button"' in response.data, path in history_pages)
+
+    def test_search_controls_are_rendered_on_directory_pages(self):
+        expected = {
+            "/stops": b'id="stops-search"',
+            "/routes": b'id="routes-search"',
+            "/connections": b'id="connections-search"',
+        }
+        for path, control in expected.items():
+            with self.subTest(path=path):
+                self.assertIn(control, self.client.get(path).data)
 
     def test_about_page_renders_one_footer_with_its_disclaimer(self):
         response = self.client.get("/about")
@@ -149,8 +163,157 @@ class UndoApiTests(unittest.TestCase):
         self.assertFalse(result["success"])
         self.assertIn("no action", result["error"])
 
-    def test_failed_crud_does_not_add_undo_history(self):
+    def test_redo_replays_all_nine_crud_mutation_types(self):
+        operations = [
+            ("POST", "/api/stops", {"name": "Redo stop", "description": "created"}),
+            ("PUT", "/api/stops/1", {"name": "Redo terminal", "description": "edited"}),
+        ]
+        for method, path, body in operations:
+            with self.subTest(method=method, path=path):
+                self.assertEqual(self.request_json(method, path, body)[0], 200 if method == "PUT" else 201)
+                self.assertEqual(self.request_json("POST", "/api/undo")[0], 200)
+                self.assertEqual(self.request_json("POST", "/api/redo")[0], 200)
+
+        stop_status, stop_result = self.request_json(
+            "POST", "/api/stops", {"name": "Redo deleted stop", "description": "with edge"}
+        )
+        self.assertEqual(stop_status, 201)
+        stop_id = stop_result["data"]["id"]
+        self.assertEqual(self.request_json(
+            "POST", "/api/connections", {"stop_a_id": 1, "stop_b_id": stop_id, "distance_km": 7}
+        )[0], 201)
+        self.assertEqual(self.request_json("DELETE", f"/api/stops/{stop_id}")[0], 200)
+        self.assertEqual(self.request_json("POST", "/api/undo")[0], 200)
+        self.assertEqual(self.request_json("POST", "/api/redo")[0], 200)
+
+        connection_operations = [
+            ("POST", "/api/connections", {"stop_a_id": 3, "stop_b_id": 6, "distance_km": 9}),
+            ("PUT", "/api/connections/1", {"distance_km": 8.5}),
+            ("DELETE", "/api/connections/1", None),
+        ]
+        for method, path, body in connection_operations:
+            with self.subTest(method=method, path=path):
+                expected = 201 if method == "POST" else 200
+                self.assertEqual(self.request_json(method, path, body)[0], expected)
+                self.assertEqual(self.request_json("POST", "/api/undo")[0], 200)
+                self.assertEqual(self.request_json("POST", "/api/redo")[0], 200)
+
+        route_operations = [
+            ("POST", "/api/routes", {"name": "Redo route", "description": "created", "stop_ids": [1, 2]}),
+            ("PUT", "/api/routes/1", {"name": "Redo edited route", "description": "edited", "stop_ids": [1, 5, 6]}),
+            ("DELETE", "/api/routes/1", None),
+        ]
+        for method, path, body in route_operations:
+            with self.subTest(method=method, path=path):
+                expected = 201 if method == "POST" else 200
+                self.assertEqual(self.request_json(method, path, body)[0], expected)
+                self.assertEqual(self.request_json("POST", "/api/undo")[0], 200)
+                self.assertEqual(self.request_json("POST", "/api/redo")[0], 200)
+
+    def test_alternating_undo_redo_and_new_mutation_invalidation(self):
+        self.request_json("POST", "/api/stops", {"name": "First", "description": ""})
+        self.request_json("POST", "/api/stops", {"name": "Second", "description": ""})
+        self.assertEqual(self.request_json("POST", "/api/undo")[0], 200)
+        self.assertEqual(self.request_json("POST", "/api/redo")[0], 200)
+        self.assertEqual(self.request_json("POST", "/api/undo")[0], 200)
+        self.assertEqual(self.redo_size(), 1)
+        self.assertEqual(self.request_json("POST", "/api/stops", {"name": "Third", "description": ""})[0], 201)
+        self.assertEqual(self.redo_size(), 0)
+        self.assertEqual(self.request_json("POST", "/api/redo")[0], 409)
+
+    def test_failed_redo_keeps_history_and_database_unchanged(self):
+        status, result = self.request_json(
+            "POST", "/api/routes", {"name": "Redo conflict", "description": "", "stop_ids": [1, 2]}
+        )
+        self.assertEqual(status, 201)
+        route_id = result["data"]["id"]
+        self.assertEqual(self.request_json("POST", "/api/undo")[0], 200)
+        conn = database.get_connection()
+        try:
+            with conn:
+                conn.execute(
+                    "INSERT INTO routes (id, name, description) VALUES (?, ?, ?)",
+                    (route_id, "External route", "conflict"),
+                )
+        finally:
+            conn.close()
+
+        history_before = self.redo_size()
+        status, result = self.request_json("POST", "/api/redo")
+        self.assertEqual(status, 409)
+        self.assertFalse(result["success"])
+        self.assertEqual(self.redo_size(), history_before)
+        self.assertEqual(self.query("SELECT name FROM routes WHERE id = ?", (route_id,))[0]["name"], "External route")
+
+    def test_history_clears_when_app_is_reinitialized(self):
+        self.request_json("POST", "/api/stops", {"name": "Session stop", "description": ""})
+        self.assertEqual(self.history_size(), 1)
+        self.app = create_app()
+        self.app.config.update(TESTING=True)
+        self.client = self.app.test_client()
+        status = self.client.get("/api/status").get_json()["data"]
+        self.assertFalse(status["can_undo"])
+        self.assertFalse(status["can_redo"])
+
+    def test_route_composition_preserves_order_and_shared_join_once(self):
+        first = self.request_json(
+            "POST", "/api/routes", {"name": "Composition A", "description": "", "stop_ids": [1, 2, 3]}
+        )[1]["data"]["id"]
+        second = self.request_json(
+            "POST", "/api/routes", {"name": "Composition B", "description": "", "stop_ids": [3, 4]}
+        )[1]["data"]["id"]
+        history_before = self.history_size()
+        route_count_before = len(self.query("SELECT id FROM routes"))
+
+        status, result = self.request_json("POST", "/api/routes/compose", {"route_ids": [first, second]})
+        self.assertEqual(status, 200)
+        self.assertEqual(result["data"]["stop_ids"], [1, 2, 3, 4])
+        self.assertEqual([stop["name"] for stop in result["data"]["stops"]], [
+            "Santa Maria Terminal", "Poblacion", "Market Area", "Town Plaza"
+        ])
+        self.assertEqual(self.history_size(), history_before)
+        self.assertEqual(len(self.query("SELECT id FROM routes")), route_count_before)
+
+    def test_route_composition_rejects_bad_order_and_repeated_stops(self):
+        first = self.request_json(
+            "POST", "/api/routes", {"name": "Join A", "description": "", "stop_ids": [1, 2]}
+        )[1]["data"]["id"]
+        forward = self.request_json(
+            "POST", "/api/routes", {"name": "Join B", "description": "", "stop_ids": [2, 3]}
+        )[1]["data"]["id"]
+        reverse = self.request_json(
+            "POST", "/api/routes", {"name": "Join reverse", "description": "", "stop_ids": [2, 1, 5]}
+        )[1]["data"]["id"]
+
+        status, result = self.request_json("POST", "/api/routes/compose", {"route_ids": [forward, first]})
+        self.assertEqual(status, 400)
+        self.assertIn("previous leg", result["error"])
+        status, result = self.request_json("POST", "/api/routes/compose", {"route_ids": [first, reverse]})
+        self.assertEqual(status, 400)
+        self.assertIn("repeat a stop", result["error"])
+        status, result = self.request_json("POST", "/api/routes/compose", {"route_ids": [first]})
+        self.assertEqual(status, 400)
+        self.assertIn("at least two", result["error"])
+        status, result = self.request_json("POST", "/api/routes/compose", {"route_ids": [first, 999]})
+        self.assertEqual(status, 404)
+        self.assertIn("does not exist", result["error"])
+
+    def test_composition_reports_unconnected_direct_pairs(self):
+        first = self.request_json(
+            "POST", "/api/routes", {"name": "Gap A", "description": "", "stop_ids": [1, 2]}
+        )[1]["data"]["id"]
+        second = self.request_json(
+            "POST", "/api/routes", {"name": "Gap B", "description": "", "stop_ids": [2, 6]}
+        )[1]["data"]["id"]
+        status, result = self.request_json("POST", "/api/routes/compose", {"route_ids": [first, second]})
+        self.assertEqual(status, 200)
+        self.assertEqual(result["data"]["unconnected_pairs"], ["Poblacion - School Gate"])
+
+    def test_failed_crud_preserves_both_history_stacks(self):
         initial = self.history_size()
+        self.request_json("POST", "/api/stops", {"name": "Redo remains", "description": ""})
+        self.assertEqual(self.request_json("POST", "/api/undo")[0], 200)
+        redo_before = self.redo_size()
         self.assertEqual(
             self.request_json("POST", "/api/stops", {"name": "Poblacion", "description": ""})[0],
             409,
@@ -164,6 +327,7 @@ class UndoApiTests(unittest.TestCase):
             400,
         )
         self.assertEqual(self.history_size(), initial)
+        self.assertEqual(self.redo_size(), redo_before)
 
     def test_failed_undo_keeps_history_and_database_unchanged(self):
         self.request_json("DELETE", "/api/routes/1")

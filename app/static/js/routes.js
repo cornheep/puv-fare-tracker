@@ -3,6 +3,7 @@ const idField = document.getElementById("route-id");
 const nameField = document.getElementById("route-name");
 const descriptionField = document.getElementById("route-description");
 const stopPicker = document.getElementById("stop-picker");
+const stopSearch = document.getElementById("stop-search");
 const addStopButton = document.getElementById("add-stop-button");
 const selectedList = document.getElementById("selected-stops");
 const selectedHint = document.getElementById("selected-hint");
@@ -11,9 +12,17 @@ const saveButton = document.getElementById("save-button");
 const cancelButton = document.getElementById("cancel-button");
 const tableBody = document.getElementById("routes-body");
 const emptyNote = document.getElementById("empty-note");
+const noResultsNote = document.getElementById("no-results-note");
+const routesSearch = document.getElementById("routes-search");
+const legPicker = document.getElementById("route-leg-picker");
+const selectedLegsList = document.getElementById("selected-legs");
+const compositionNote = document.getElementById("composition-note");
+const composeButton = document.getElementById("compose-route-button");
 
 let allStops = [];
 let selectedStopIds = [];
+let allRoutes = [];
+let selectedLegIds = [];
 
 function makeCell(text) {
   const cell = document.createElement("td");
@@ -45,6 +54,7 @@ function renderPicker() {
 
   const available = allStops
     .filter((stop) => !selectedStopIds.includes(stop.id))
+    .filter((stop) => stop.name.toLocaleLowerCase().includes(stopSearch.value.trim().toLocaleLowerCase()))
     .sort((a, b) => a.name.localeCompare(b.name));
   for (const stop of available) {
     const option = document.createElement("option");
@@ -52,6 +62,53 @@ function renderPicker() {
     option.textContent = stop.name;
     stopPicker.appendChild(option);
   }
+}
+
+function renderLegPicker() {
+  legPicker.replaceChildren();
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Select a saved route";
+  legPicker.appendChild(placeholder);
+  for (const route of allRoutes) {
+    const option = document.createElement("option");
+    option.value = route.id;
+    option.textContent = route.name + " (" + route.stops.map((stop) => stop.name).join(" -> ") + ")";
+    legPicker.appendChild(option);
+  }
+}
+
+function moveLeg(index, offset) {
+  const target = index + offset;
+  if (target < 0 || target >= selectedLegIds.length) return;
+  [selectedLegIds[index], selectedLegIds[target]] = [selectedLegIds[target], selectedLegIds[index]];
+  renderSelectedLegs();
+}
+
+function renderSelectedLegs() {
+  selectedLegsList.replaceChildren();
+  selectedLegIds.forEach((routeId, index) => {
+    const route = allRoutes.find((item) => item.id === routeId);
+    const item = document.createElement("li");
+    item.className = "mb-1 flex flex-wrap items-center gap-1.5 rounded-lg border border-border-light bg-elevated-light px-3 py-2";
+    const label = document.createElement("span");
+    label.className = "min-w-[140px] flex-1";
+    label.textContent = (index + 1) + ". " + (route ? route.name : "Route #" + routeId);
+    item.appendChild(label);
+    const up = makeButton("Up", "btn-secondary", () => moveLeg(index, -1));
+    up.disabled = index === 0;
+    up.setAttribute("aria-label", "Move leg " + (index + 1) + " up");
+    const down = makeButton("Down", "btn-secondary", () => moveLeg(index, 1));
+    down.disabled = index === selectedLegIds.length - 1;
+    down.setAttribute("aria-label", "Move leg " + (index + 1) + " down");
+    const remove = makeButton("Remove", "btn-danger", () => {
+      selectedLegIds.splice(index, 1);
+      renderSelectedLegs();
+    });
+    remove.setAttribute("aria-label", "Remove leg " + (index + 1));
+    item.append(up, down, remove);
+    selectedLegsList.appendChild(item);
+  });
 }
 
 function moveStop(index, offset) {
@@ -120,9 +177,15 @@ function startEdit(route) {
   nameField.focus();
 }
 
-function renderRoutes(routes) {
+function renderRoutes() {
+  const query = routesSearch.value.trim().toLocaleLowerCase();
+  const routes = allRoutes.filter((route) =>
+    [route.id, route.name, route.description, ...route.stops.map((stop) => stop.name)]
+      .some((value) => String(value).toLocaleLowerCase().includes(query))
+  );
   tableBody.replaceChildren();
-  emptyNote.hidden = routes.length > 0;
+  emptyNote.hidden = allRoutes.length > 0;
+  noResultsNote.hidden = allRoutes.length === 0 || routes.length > 0;
 
   for (const route of routes) {
     const row = document.createElement("tr");
@@ -137,7 +200,7 @@ function renderRoutes(routes) {
     }
     row.appendChild(nameCell);
 
-    const stopsCell = makeCell(route.stops.map((stop) => stop.name).join(" \u2192 "));
+    const stopsCell = makeCell(route.stops.map((stop) => stop.name).join(" -> "));
     if (route.unconnected_pairs.length > 0) {
       const warning = document.createElement("div");
       warning.className = "mt-1 rounded-md bg-gold-muted px-2 py-1 text-sm text-maroon-dark";
@@ -172,7 +235,9 @@ async function loadRoutes() {
     showMessage(result.error, true);
     return;
   }
-  renderRoutes(result.data);
+  allRoutes = result.data;
+  renderRoutes();
+  renderLegPicker();
 }
 
 async function deleteRoute(route) {
@@ -192,6 +257,10 @@ async function deleteRoute(route) {
 }
 
 addStopButton.addEventListener("click", () => {
+  if (selectedStopIds.length >= 50) {
+    showMessage("A route can have at most 50 stops.", true);
+    return;
+  }
   if (stopPicker.value === "") {
     showMessage("Select a stop to add.", true);
     return;
@@ -199,6 +268,42 @@ addStopButton.addEventListener("click", () => {
   clearMessage();
   selectedStopIds.push(Number(stopPicker.value));
   renderSelected();
+});
+
+stopSearch.addEventListener("input", renderPicker);
+routesSearch.addEventListener("input", renderRoutes);
+
+document.getElementById("add-leg-button").addEventListener("click", () => {
+  if (legPicker.value === "") {
+    showMessage("Select a saved route leg to add.", true);
+    return;
+  }
+  selectedLegIds.push(Number(legPicker.value));
+  renderSelectedLegs();
+});
+
+composeButton.addEventListener("click", async () => {
+  if (selectedLegIds.length < 2) {
+    showMessage("Select at least two saved route legs to compose.", true);
+    return;
+  }
+  const result = await apiRequest("/api/routes/compose", "POST", { route_ids: selectedLegIds });
+  if (!result.success) {
+    compositionNote.textContent = result.error;
+    compositionNote.className = "mt-2 text-sm text-red-700";
+    compositionNote.hidden = false;
+    return;
+  }
+  selectedStopIds = result.data.stop_ids;
+  renderSelected();
+  compositionNote.textContent = result.data.unconnected_pairs.length
+    ? "Draft composed. No direct connection: " + result.data.unconnected_pairs.join("; ")
+    : "Draft composed. The shared stops appear once; review the sequence before saving.";
+  compositionNote.className = result.data.unconnected_pairs.length
+    ? "mt-2 text-sm text-maroon-dark"
+    : "mt-2 text-sm text-ink-muted";
+  compositionNote.hidden = false;
+  showMessage("Route composition added to the editable draft.");
 });
 
 form.addEventListener("submit", async (event) => {
@@ -237,7 +342,7 @@ cancelButton.addEventListener("click", () => {
   clearMessage();
 });
 
-window.addEventListener("undo:complete", (event) => {
+window.addEventListener("history:applied", (event) => {
   const affected = event.detail.affected;
   if (affected.includes("stops")) {
     loadStops();
@@ -249,7 +354,7 @@ window.addEventListener("undo:complete", (event) => {
 
 async function start() {
   await loadStops();
-  loadRoutes();
+  await loadRoutes();
 }
 
 start();

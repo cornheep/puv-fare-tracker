@@ -1,20 +1,10 @@
 document.addEventListener("DOMContentLoaded", () => {
   const undoButton = document.getElementById("undo-button");
-  if (undoButton) {
-    undoButton.addEventListener("click", async () => {
-      if (undoButton.disabled) return;
-      undoButton.disabled = true;
-      undoButton.setAttribute("aria-busy", "true");
-      const result = await apiRequest("/api/undo", "POST");
-      if (!result.success) {
-        showMessage(result.error, true);
-      } else {
-        showMessage(result.message);
-        window.dispatchEvent(new CustomEvent("undo:complete", { detail: result.data }));
-      }
-      undoButton.disabled = false;
-      undoButton.removeAttribute("aria-busy");
-    });
+  const redoButton = document.getElementById("redo-button");
+  if (undoButton && redoButton) {
+    undoButton.addEventListener("click", () => runHistoryAction("undo"));
+    redoButton.addEventListener("click", () => runHistoryAction("redo"));
+    refreshHistoryState();
   }
 
   const toggle = document.getElementById("nav-toggle");
@@ -61,6 +51,42 @@ document.addEventListener("DOMContentLoaded", () => {
     if (window.innerWidth > 900) closeMenu();
   });
 });
+
+let historyRequestInFlight = false;
+
+async function refreshHistoryState() {
+  const result = await apiRequest("/api/status");
+  if (!result.success) return;
+  const undoButton = document.getElementById("undo-button");
+  const redoButton = document.getElementById("redo-button");
+  if (!undoButton || !redoButton) return;
+  undoButton.disabled = historyRequestInFlight || !result.data.can_undo;
+  redoButton.disabled = historyRequestInFlight || !result.data.can_redo;
+}
+
+async function runHistoryAction(action) {
+  if (historyRequestInFlight) return;
+  historyRequestInFlight = true;
+  const undoButton = document.getElementById("undo-button");
+  const redoButton = document.getElementById("redo-button");
+  undoButton.disabled = true;
+  redoButton.disabled = true;
+  undoButton.setAttribute("aria-busy", "true");
+  redoButton.setAttribute("aria-busy", "true");
+
+  const result = await apiRequest("/api/" + action, "POST");
+  if (!result.success) {
+    showMessage(result.error, true);
+  } else {
+    showMessage(result.message);
+    window.dispatchEvent(new CustomEvent("history:applied", { detail: result.data }));
+  }
+
+  historyRequestInFlight = false;
+  undoButton.removeAttribute("aria-busy");
+  redoButton.removeAttribute("aria-busy");
+  await refreshHistoryState();
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   const modal = document.getElementById("welcome-modal");
@@ -143,7 +169,14 @@ async function apiRequest(url, method = "GET", body = null) {
   }
   try {
     const response = await fetch(url, options);
-    return await response.json();
+    const result = await response.json();
+    if (
+      result.success && method !== "GET" &&
+      /^\/api\/(stops|connections|routes)(\/\d+)?$/.test(url)
+    ) {
+      await refreshHistoryState();
+    }
+    return result;
   } catch (problem) {
     return { success: false, error: "Could not reach the server or the response was invalid." };
   }

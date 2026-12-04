@@ -132,7 +132,7 @@ form.addEventListener("submit", async (event) => {
   showResult(result.data);
 });
 
-window.addEventListener("undo:complete", async (event) => {
+window.addEventListener("history:applied", async (event) => {
   if (event.detail.affected.includes("fare")) {
     resultPanel.hidden = true;
     await loadOptions();

@@ -13,6 +13,9 @@ const tableBody = document.getElementById("stops-body");
 const emptyNote = document.getElementById("empty-note");
 const actionsCol = document.getElementById("stop-actions-col");
 const actionsHeader = document.getElementById("stop-actions-header");
+const noResultsNote = document.getElementById("no-results-note");
+const searchField = document.getElementById("stops-search");
+let allStops = [];
 let editMode = false;
 
 function makeCell(text, stop = null, className = "") {
@@ -70,9 +73,16 @@ function startEdit(stop) {
   openModal();
 }
 
-function renderStops(stops) {
+function renderStops() {
+  const query = searchField.value.trim().toLocaleLowerCase();
+  const stops = allStops.filter((stop) =>
+    [stop.id, stop.name, stop.description].some((value) =>
+      String(value).toLocaleLowerCase().includes(query)
+    )
+  );
   tableBody.replaceChildren();
-  emptyNote.hidden = stops.length > 0;
+  emptyNote.hidden = allStops.length > 0;
+  noResultsNote.hidden = allStops.length === 0 || stops.length > 0;
 
   for (const stop of stops) {
     const row = document.createElement("tr");
@@ -115,7 +125,8 @@ async function loadStops() {
     showMessage(result.error, true);
     return;
   }
-  renderStops(result.data);
+  allStops = result.data;
+  renderStops();
 }
 
 async function deleteStop(stop) {
@@ -179,7 +190,9 @@ form.addEventListener("submit", async (event) => {
   loadStops();
 });
 
-window.addEventListener("undo:complete", (event) => {
+searchField.addEventListener("input", renderStops);
+
+window.addEventListener("history:applied", (event) => {
   if (event.detail.affected.includes("stops")) loadStops();
 });
 

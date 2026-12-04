@@ -13,6 +13,7 @@ stops_by_id = {}
 routes_by_id = {}
 graph = Graph()
 undo_stack = Stack()
+redo_stack = Stack()
 
 MAX_NAME_LENGTH = 100
 MAX_DESCRIPTION_LENGTH = 255
@@ -54,11 +55,13 @@ FARE_RATES = {
 FARE_NOTE = "Sample rates for demonstration only. These are not official transportation fare rates."
 
 
-def load_structures():
+def load_structures(clear_history=True):
     stops_by_id.clear()
     routes_by_id.clear()
     graph.clear()
-    undo_stack.clear()
+    if clear_history:
+        undo_stack.clear()
+        redo_stack.clear()
 
     conn = get_connection()
     try:
@@ -286,6 +289,9 @@ def status():
                 "connections": edge_count,
                 "routes": len(routes_by_id),
                 "undo_history": undo_stack.size(),
+                "can_undo": not undo_stack.is_empty(),
+                "can_redo": not redo_stack.is_empty(),
+                "redo_history": redo_stack.size(),
                 "route_stop_ids": {
                     route["name"]: route["stops"].to_list()
                     for route in routes_by_id.values()
@@ -323,7 +329,7 @@ def add_stop():
     stop = {"id": stop_id, "name": name, "description": description}
     stops_by_id[stop_id] = stop
     graph.add_vertex(stop_id)
-    undo_stack.push({"action": "add_stop", "stop": dict(stop)})
+    record_mutation("stop", None, {"stop": dict(stop), "connections": []}, f'Added stop "{name}"')
     return success(stop_view(stop), "Stop added.", 201)
 
 
@@ -350,9 +356,10 @@ def edit_stop(stop_id):
     finally:
         conn.close()
 
-    undo_stack.push({"action": "edit_stop", "before": dict(stop)})
+    before = {"stop": dict(stop), "connections": []}
     stop["name"] = name
     stop["description"] = description
+    record_mutation("stop", before, {"stop": dict(stop), "connections": []}, f'Edited stop "{name}"')
     return success(stop_view(stop), "Stop updated.")
 
 
@@ -386,12 +393,11 @@ def delete_stop(stop_id):
 
     graph.remove_vertex(stop_id)
     del stops_by_id[stop_id]
-    undo_stack.push(
-        {
-            "action": "delete_stop",
-            "stop": dict(stop),
-            "connections": [dict(row) for row in rows],
-        }
+    record_mutation(
+        "stop",
+        {"stop": dict(stop), "connections": [dict(row) for row in rows]},
+        None,
+        f'Deleted stop "{stop["name"]}"',
     )
     return success(message="Stop deleted.")
 
@@ -439,7 +445,7 @@ def add_connection():
         "distance_km": distance_km,
     }
     graph.add_edge(stop_a_id, stop_b_id, distance_km)
-    undo_stack.push({"action": "add_connection", "connection": dict(connection)})
+    record_mutation("connection", None, dict(connection), f"Added connection #{connection_id}")
     return success(connection_view(connection), "Connection added.", 201)
 
 
@@ -464,9 +470,10 @@ def edit_connection(connection_id):
     finally:
         conn.close()
 
-    undo_stack.push({"action": "edit_connection", "before": dict(connection)})
+    before = dict(connection)
     connection["distance_km"] = distance_km
     graph.add_edge(connection["stop_a_id"], connection["stop_b_id"], distance_km)
+    record_mutation("connection", before, dict(connection), f"Edited connection #{connection_id}")
     return success(connection_view(connection), "Distance updated.")
 
 
@@ -484,7 +491,7 @@ def delete_connection(connection_id):
         conn.close()
 
     graph.remove_edge(connection["stop_a_id"], connection["stop_b_id"])
-    undo_stack.push({"action": "delete_connection", "connection": dict(connection)})
+    record_mutation("connection", dict(connection), None, f"Deleted connection #{connection_id}")
     return success(message="Connection deleted.")
 
 
@@ -520,7 +527,7 @@ def create_route():
         "stops": LinkedList.from_list(stop_ids),
     }
     routes_by_id[route_id] = route
-    undo_stack.push({"action": "create_route", "route": route_snapshot(route)})
+    record_mutation("route", None, route_snapshot(route), f'Created route "{name}"')
     return success(route_view(route), "Route created.", 201)
 
 
@@ -548,10 +555,11 @@ def edit_route(route_id):
     finally:
         conn.close()
 
-    undo_stack.push({"action": "edit_route", "before": route_snapshot(route)})
+    before = route_snapshot(route)
     route["name"] = name
     route["description"] = description
     route["stops"] = LinkedList.from_list(stop_ids)
+    record_mutation("route", before, route_snapshot(route), f'Edited route "{name}"')
     return success(route_view(route), "Route updated.")
 
 
@@ -568,161 +576,161 @@ def delete_route(route_id):
     finally:
         conn.close()
 
-    undo_stack.push({"action": "delete_route", "route": route_snapshot(route)})
+    record_mutation("route", route_snapshot(route), None, f'Deleted route "{route["name"]}"')
     del routes_by_id[route_id]
     return success(message="Route deleted.")
 
 
-@api.route("/undo", methods=["POST"])
-def undo():
-    action = undo_stack.pop()
-    if action is None:
-        return error("There is no action to undo.", 409)
+def record_mutation(entity, before, after, label):
+    undo_stack.push({"entity": entity, "before": before, "after": after, "label": label})
+    redo_stack.clear()
 
-    action_type = action["action"]
-    affected = []
-    if action_type.endswith("stop"):
-        affected = ["stops", "connections", "routes", "fare"]
-    elif action_type.endswith("connection"):
-        affected = ["connections", "fare"]
-    elif action_type in {"create_route", "edit_route", "delete_route"}:
-        affected = ["routes", "fare"]
 
-    conn = None
-    try:
-        conn = get_connection()
-        with conn:
-            if action_type == "add_stop":
-                stop = action["stop"]
-                conn.execute("DELETE FROM stops WHERE id = ?", (stop["id"],))
-                description = f'Added stop "{stop["name"]}"'
-            elif action_type == "edit_stop":
-                stop = action["before"]
-                conn.execute(
-                    "UPDATE stops SET name = ?, description = ? WHERE id = ?",
-                    (stop["name"], stop["description"], stop["id"]),
-                )
-                description = f'Edited stop "{stop["name"]}"'
-            elif action_type == "delete_stop":
-                stop = action["stop"]
-                conn.execute(
-                    "INSERT INTO stops (id, name, description) VALUES (?, ?, ?)",
-                    (stop["id"], stop["name"], stop["description"]),
-                )
-                conn.executemany(
-                    "INSERT INTO connections (id, stop_a_id, stop_b_id, distance_km) "
-                    "VALUES (?, ?, ?, ?)",
-                    [
-                        (row["id"], row["stop_a_id"], row["stop_b_id"], row["distance_km"])
-                        for row in action["connections"]
-                    ],
-                )
-                description = f'Deleted stop "{stop["name"]}"'
-            elif action_type == "add_connection":
-                connection = action["connection"]
-                conn.execute("DELETE FROM connections WHERE id = ?", (connection["id"],))
-                description = (
-                    f'Added connection #{connection["id"]} '
-                    f'between stops #{connection["stop_a_id"]} and #{connection["stop_b_id"]}'
-                )
-            elif action_type == "edit_connection":
-                connection = action["before"]
-                conn.execute(
-                    "UPDATE connections SET distance_km = ? WHERE id = ?",
-                    (connection["distance_km"], connection["id"]),
-                )
-                description = f'Edited connection #{connection["id"]}'
-            elif action_type == "delete_connection":
-                connection = action["connection"]
-                conn.execute(
-                    "INSERT INTO connections (id, stop_a_id, stop_b_id, distance_km) "
-                    "VALUES (?, ?, ?, ?)",
-                    (
-                        connection["id"],
-                        connection["stop_a_id"],
-                        connection["stop_b_id"],
-                        connection["distance_km"],
-                    ),
-                )
-                description = f'Deleted connection #{connection["id"]}'
-            elif action_type == "create_route":
-                route = action["route"]
-                conn.execute("DELETE FROM routes WHERE id = ?", (route["id"],))
-                description = f'Created route "{route["name"]}"'
-            elif action_type == "edit_route":
-                route = action["before"]
+def affected_pages(entity):
+    if entity == "stop":
+        return ["stops", "connections", "routes", "fare"]
+    if entity == "connection":
+        return ["connections", "routes", "fare"]
+    return ["routes", "fare"]
+
+
+def apply_snapshot(conn, entity, snapshot, record_id):
+    if entity == "stop":
+        current = stops_by_id.get(record_id)
+        if snapshot is None:
+            conn.execute("DELETE FROM stops WHERE id = ?", (record_id,))
+            return
+        stop = snapshot["stop"]
+        if current:
+            conn.execute(
+                "UPDATE stops SET name = ?, description = ? WHERE id = ?",
+                (stop["name"], stop["description"], record_id),
+            )
+        else:
+            conn.execute(
+                "INSERT INTO stops (id, name, description) VALUES (?, ?, ?)",
+                (record_id, stop["name"], stop["description"]),
+            )
+            conn.executemany(
+                "INSERT INTO connections (id, stop_a_id, stop_b_id, distance_km) VALUES (?, ?, ?, ?)",
+                [(item["id"], item["stop_a_id"], item["stop_b_id"], item["distance_km"])
+                 for item in snapshot["connections"]],
+            )
+    elif entity == "connection":
+        if snapshot is None:
+            conn.execute("DELETE FROM connections WHERE id = ?", (record_id,))
+        elif fetch_connection(record_id):
+            conn.execute(
+                "UPDATE connections SET stop_a_id = ?, stop_b_id = ?, distance_km = ? WHERE id = ?",
+                (snapshot["stop_a_id"], snapshot["stop_b_id"], snapshot["distance_km"], record_id),
+            )
+        else:
+            conn.execute(
+                "INSERT INTO connections (id, stop_a_id, stop_b_id, distance_km) VALUES (?, ?, ?, ?)",
+                (record_id, snapshot["stop_a_id"], snapshot["stop_b_id"], snapshot["distance_km"]),
+            )
+    elif entity == "route":
+        if snapshot is None:
+            conn.execute("DELETE FROM routes WHERE id = ?", (record_id,))
+        else:
+            current = routes_by_id.get(record_id)
+            if current:
                 conn.execute(
                     "UPDATE routes SET name = ?, description = ? WHERE id = ?",
-                    (route["name"], route["description"], route["id"]),
+                    (snapshot["name"], snapshot["description"], record_id),
                 )
-                save_route_stops(conn, route["id"], route["stop_ids"])
-                description = f'Edited route "{route["name"]}"'
-            elif action_type == "delete_route":
-                route = action["route"]
+            else:
                 conn.execute(
                     "INSERT INTO routes (id, name, description) VALUES (?, ?, ?)",
-                    (route["id"], route["name"], route["description"]),
+                    (record_id, snapshot["name"], snapshot["description"]),
                 )
-                save_route_stops(conn, route["id"], route["stop_ids"])
-                description = f'Deleted route "{route["name"]}"'
-            else:
-                raise ValueError(f"Unsupported undo action: {action_type}")
+            save_route_stops(conn, record_id, snapshot["stop_ids"])
+    else:
+        raise ValueError(f"Unsupported history entity: {entity}")
+
+
+def apply_history(source, destination, operation):
+    action = source.peek()
+    if action is None:
+        return error(f"There is no action to {operation}.", 409)
+
+    snapshot_key = "before" if operation == "undo" else "after"
+    snapshot = action[snapshot_key]
+    entity = action["entity"]
+    record_id = (snapshot or action["before"] or action["after"])
+    if entity == "stop":
+        record_id = record_id["stop"]["id"]
+    else:
+        record_id = record_id["id"]
+
+    conn = get_connection()
+    try:
+        with conn:
+            apply_snapshot(conn, entity, snapshot, record_id)
     except sqlite3.IntegrityError as problem:
-        undo_stack.push(action)
-        return error(f"Could not undo this action because of a data conflict: {problem}", 409)
+        return error(f"Could not {operation} this action because of a data conflict: {problem}", 409)
     except (sqlite3.Error, ValueError) as problem:
-        undo_stack.push(action)
-        return error(f"Could not undo this action: {problem}", 500)
+        return error(f"Could not {operation} this action: {problem}", 500)
     finally:
-        if conn is not None:
-            conn.close()
+        conn.close()
 
-    if action_type == "add_stop":
-        stop_id = action["stop"]["id"]
-        graph.remove_vertex(stop_id)
-        stops_by_id.pop(stop_id, None)
-    elif action_type == "edit_stop":
-        stops_by_id[action["before"]["id"]].update(
-            name=action["before"]["name"], description=action["before"]["description"]
-        )
-    elif action_type == "delete_stop":
-        stop = action["stop"]
-        stops_by_id[stop["id"]] = dict(stop)
-        graph.add_vertex(stop["id"])
-        for connection in action["connections"]:
-            graph.add_edge(
-                connection["stop_a_id"], connection["stop_b_id"], connection["distance_km"]
-            )
-    elif action_type in {"add_connection", "delete_connection", "edit_connection"}:
-        connection = action.get("connection", action.get("before"))
-        if action_type == "add_connection":
-            graph.remove_edge(connection["stop_a_id"], connection["stop_b_id"])
-        else:
-            graph.add_edge(
-                connection["stop_a_id"], connection["stop_b_id"], connection["distance_km"]
-            )
-    elif action_type == "create_route":
-        routes_by_id.pop(action["route"]["id"], None)
-    elif action_type == "edit_route":
-        route = action["before"]
-        routes_by_id[route["id"]].update(
-            name=route["name"],
-            description=route["description"],
-            stops=LinkedList.from_list(route["stop_ids"]),
-        )
-    elif action_type == "delete_route":
-        route = action["route"]
-        routes_by_id[route["id"]] = {
-            "id": route["id"],
-            "name": route["name"],
-            "description": route["description"],
-            "stops": LinkedList.from_list(route["stop_ids"]),
-        }
-
+    source.pop()
+    destination.push(action)
+    load_structures(clear_history=False)
+    verb = "Undid" if operation == "undo" else "Redid"
     return success(
-        {"action": description, "affected": affected},
-        f"Undid: {description}.",
+        {"action": action["label"], "affected": affected_pages(entity)},
+        f"{verb}: {action['label']}.",
     )
+
+
+@api.route("/undo", methods=["POST"])
+def undo():
+    return apply_history(undo_stack, redo_stack, "undo")
+
+
+@api.route("/redo", methods=["POST"])
+def redo():
+    return apply_history(redo_stack, undo_stack, "redo")
+
+
+@api.route("/routes/compose", methods=["POST"])
+def compose_routes():
+    try:
+        payload = get_json_object()
+    except ValueError as problem:
+        return error(str(problem), 400)
+    route_ids = payload.get("route_ids")
+    if not isinstance(route_ids, list) or len(route_ids) < 2:
+        return error("Select at least two saved route legs.", 400)
+    if any(isinstance(route_id, bool) or not isinstance(route_id, int) for route_id in route_ids):
+        return error("The selected routes contain an invalid route ID.", 400)
+
+    composed = []
+    for route_id in route_ids:
+        route = routes_by_id.get(route_id)
+        if route is None:
+            return error(f"Route #{route_id} does not exist.", 404)
+        leg = route["stops"].to_list()
+        if composed and composed[-1] != leg[0]:
+            return error(
+                f'Route "{route["name"]}" must start at the previous leg\'s final stop '
+                f'({stops_by_id[composed[-1]]["name"]}).', 400,
+            )
+        composed.extend(leg[1:] if composed else leg)
+        if len(set(composed)) != len(composed):
+            return error("Composed routes cannot repeat a stop.", 400)
+        if len(composed) > MAX_ROUTE_STOPS:
+            return error(f"A route can have at most {MAX_ROUTE_STOPS} stops.", 400)
+
+    return success({
+        "stop_ids": composed,
+        "stops": [{"id": stop_id, "name": stops_by_id[stop_id]["name"]} for stop_id in composed],
+        "unconnected_pairs": [
+            f'{stops_by_id[left]["name"]} - {stops_by_id[right]["name"]}'
+            for left, right in zip(composed, composed[1:]) if not graph.has_edge(left, right)
+        ],
+    })
 
 
 @api.route("/fare/categories", methods=["GET"])

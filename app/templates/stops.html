@@ -8,6 +8,14 @@
     <p class="page-copy mt-1">Manage the places that make up your transit network.</p>
   </div>
   <div class="flex items-center gap-2">
+    <div class="flex items-center gap-1" role="group" aria-label="History">
+      <button id="undo-button" type="button" class="flex h-10 w-10 items-center justify-center rounded-full border border-maroon/20 bg-white text-maroon transition hover:border-maroon hover:bg-maroon hover:text-white disabled:cursor-not-allowed" aria-label="Undo" title="Undo" disabled>
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-2"></path></svg>
+      </button>
+      <button id="redo-button" type="button" class="flex h-10 w-10 items-center justify-center rounded-full border border-maroon/20 bg-white text-maroon transition hover:border-maroon hover:bg-maroon hover:text-white disabled:cursor-not-allowed" aria-label="Redo" title="Redo" disabled>
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"></path><path d="M20 9H10a6 6 0 0 0 0 12h2"></path></svg>
+      </button>
+    </div>
     <button id="open-add-stop" class="btn-primary cursor-pointer rounded-full px-5" type="button">Add stop</button>
     <button id="toggle-edit-mode" class="flex h-11 w-11 items-center justify-center rounded-full border border-maroon/20 bg-white text-maroon shadow-sm transition hover:border-maroon hover:bg-maroon hover:text-white focus:outline-none focus:ring-2 focus:ring-maroon/30" type="button" aria-label="Edit stops" title="Edit stops">
       <svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -21,7 +29,11 @@
 <section class="panel mb-5">
   <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
     <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-maroon">Directory</p><h2 class="panel-title">All stops</h2></div>
-    <p id="empty-note" class="text-sm text-ink-muted" hidden>No stops yet. Add one above.</p>
+    <div class="flex flex-wrap items-end gap-3">
+      <div><label class="field-label mb-1 block" for="stops-search">Search stops</label><input id="stops-search" class="field-control w-full min-w-56 text-base" type="search" autocomplete="off"></div>
+      <p id="empty-note" class="text-sm text-ink-muted" hidden>No stops yet. Add one above.</p>
+      <p id="no-results-note" class="text-sm text-ink-muted" hidden>No stops match this search.</p>
+    </div>
   </div>
   <div class="table-shell w-full max-w-full overflow-hidden">
     <table id="stops-table" class="data-table table-fixed w-full">

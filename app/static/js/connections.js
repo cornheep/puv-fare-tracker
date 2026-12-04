@@ -8,6 +8,9 @@ const saveButton = document.getElementById("save-button");
 const cancelButton = document.getElementById("cancel-button");
 const tableBody = document.getElementById("connections-body");
 const emptyNote = document.getElementById("empty-note");
+const noResultsNote = document.getElementById("no-results-note");
+const searchField = document.getElementById("connections-search");
+let allConnections = [];
 
 function makeCell(text) {
   const cell = document.createElement("td");
@@ -66,9 +69,15 @@ function startEdit(connection) {
   distanceField.focus();
 }
 
-function renderConnections(connections) {
+function renderConnections() {
+  const query = searchField.value.trim().toLocaleLowerCase();
+  const connections = allConnections.filter((connection) =>
+    [connection.id, connection.stop_a_name, connection.stop_b_name, connection.distance_km]
+      .some((value) => String(value).toLocaleLowerCase().includes(query))
+  );
   tableBody.replaceChildren();
-  emptyNote.hidden = connections.length > 0;
+  emptyNote.hidden = allConnections.length > 0;
+  noResultsNote.hidden = allConnections.length === 0 || connections.length > 0;
 
   for (const connection of connections) {
     const row = document.createElement("tr");
@@ -103,7 +112,8 @@ async function loadConnections() {
     showMessage(result.error, true);
     return;
   }
-  renderConnections(result.data);
+  allConnections = result.data;
+  renderConnections();
 }
 
 async function deleteConnection(connection) {
@@ -164,7 +174,9 @@ cancelButton.addEventListener("click", () => {
   clearMessage();
 });
 
-window.addEventListener("undo:complete", (event) => {
+searchField.addEventListener("input", renderConnections);
+
+window.addEventListener("history:applied", (event) => {
   const affected = event.detail.affected;
   if (affected.includes("stops")) {
     loadStops();

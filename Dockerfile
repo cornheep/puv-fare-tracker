@@ -18,4 +18,4 @@ COPY --chown=appuser:appuser run.py ./run.py
 USER appuser
 EXPOSE 4000
 
-CMD ["gunicorn", "--bind", "0.0.0.0:4000", "--workers", "2", "--access-logfile", "-", "--error-logfile", "-", "run:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:4000", "--workers", "1", "--access-logfile", "-", "--error-logfile", "-", "run:app"]
