@@ -234,6 +234,81 @@
     background: #F0F7F1;
     color: #245A32;
   }
+
+  .toast-message {
+    position: fixed;
+    z-index: 120;
+    top: 5rem;
+    right: max(1rem, env(safe-area-inset-right));
+    display: flex;
+    width: max-content;
+    max-width: min(28rem, calc(100vw - 2rem));
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    border: 1px solid;
+    border-radius: 0.75rem;
+    padding: 0.875rem 1rem;
+    box-shadow: 0 12px 32px rgb(26 22 22 / 18%);
+    animation: toast-enter 180ms ease-out;
+  }
+
+  .toast-message[hidden] {
+    display: none;
+  }
+
+  .toast-dismiss {
+    flex: none;
+    border: 0;
+    background: transparent;
+    color: currentColor;
+    font-size: 1.25rem;
+    line-height: 1;
+    opacity: 0.7;
+  }
+
+  .toast-dismiss:hover {
+    opacity: 1;
+  }
+
+  .field-invalid {
+    border-color: #B4232D !important;
+    box-shadow: 0 0 0 3px rgb(180 35 45 / 18%) !important;
+  }
+
+  input.field-invalid,
+  select.field-invalid,
+  textarea.field-invalid {
+    background-color: #FFF7F7 !important;
+  }
+
+  .field-invalid:not(input):not(select):not(textarea) {
+    border: 1px solid #B4232D !important;
+    border-radius: 0.625rem;
+    box-shadow: 0 0 0 3px rgb(180 35 45 / 14%) !important;
+  }
+
+  .shake-horizontal {
+    animation: shake-horizontal 420ms ease-in-out;
+  }
+
+  @keyframes toast-enter {
+    from { opacity: 0; transform: translateY(-0.5rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes shake-horizontal {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-0.5rem); }
+    40%, 80% { transform: translateX(0.5rem); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-message,
+  .shake-horizontal {
+    animation: none;
+  }
 }
 
 body[data-page="/stops"] main,

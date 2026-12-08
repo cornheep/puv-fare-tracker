@@ -14,7 +14,6 @@ const tableBody = document.getElementById("stops-body");
 const emptyNote = document.getElementById("empty-note");
 const actionsCol = document.getElementById("stop-actions-col");
 const actionsHeader = document.getElementById("stop-actions-header");
-const noResultsNote = document.getElementById("no-results-note");
 const searchField = document.getElementById("stops-search");
 let allStops = [];
 let editMode = false;
@@ -84,7 +83,6 @@ function renderStops() {
   );
   tableBody.replaceChildren();
   emptyNote.hidden = allStops.length > 0;
-  noResultsNote.hidden = allStops.length === 0 || stops.length > 0;
 
   for (const stop of stops) {
     const row = document.createElement("tr");
@@ -206,11 +204,12 @@ form.addEventListener("submit", async (event) => {
   }
 
   if (!result.success) {
-    showMessage(result.error, true);
+    const invalidField = result.error.toLowerCase().includes("description") ? descriptionField : nameField;
+    showMessage(result.error, true, [invalidField]);
     return;
   }
-  showMessage(result.message);
   closeAndReset();
+  showMessage(result.message);
   loadStops();
 });
 

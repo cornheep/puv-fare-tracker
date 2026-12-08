@@ -53,6 +53,8 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 let historyRequestInFlight = false;
+let messageTimer;
+let shakeTimer;
 
 async function refreshHistoryState() {
   const result = await apiRequest("/api/status");
@@ -186,17 +188,66 @@ async function apiRequest(url, method = "GET", body = null) {
   }
 }
 
-function showMessage(text, isError = false) {
+function showMessage(text, isError = false, invalidTargets = []) {
   const box = document.getElementById("message");
-  box.textContent = text;
+  if (!box) return;
+  window.clearTimeout(messageTimer);
+  box.querySelector("[data-message-text]").textContent = text;
   box.className = isError
-    ? "notice-error mb-4 rounded-lg border px-4 py-3"
-    : "notice-success mb-4 rounded-lg border px-4 py-3";
+    ? "toast-message notice-error"
+    : "toast-message notice-success";
+  box.setAttribute("role", isError ? "alert" : "status");
+  box.setAttribute("aria-live", isError ? "assertive" : "polite");
   box.hidden = false;
+
+  if (isError) {
+    const targets = Array.isArray(invalidTargets) ? invalidTargets : [invalidTargets];
+    targets.filter((target) => target instanceof HTMLElement).forEach((target) => {
+      target.classList.add("field-invalid");
+      target.setAttribute("aria-invalid", "true");
+    });
+    const source = targets.find((target) => target instanceof HTMLElement) || document.activeElement;
+    if (source instanceof HTMLElement && source.matches("input, select, textarea")) source.focus();
+    const form = source instanceof HTMLElement ? source.closest("form") : null;
+    const dialog = form?.closest('[role="dialog"]');
+    const container = form?.closest(".panel") || dialog?.firstElementChild || form;
+    if (container) {
+      container.classList.remove("shake-horizontal");
+      void container.offsetWidth;
+      container.classList.add("shake-horizontal");
+      window.clearTimeout(shakeTimer);
+      shakeTimer = window.setTimeout(() => container.classList.remove("shake-horizontal"), 500);
+    }
+  }
+
+  messageTimer = window.setTimeout(() => {
+    box.hidden = true;
+  }, isError ? 7000 : 4500);
 }
 
 function clearMessage() {
+  window.clearTimeout(messageTimer);
   const box = document.getElementById("message");
+  if (!box) return;
   box.hidden = true;
-  box.textContent = "";
+  box.querySelector("[data-message-text]").textContent = "";
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelector("#message .toast-dismiss")?.addEventListener("click", clearMessage);
+});
+
+function clearInvalidState(target) {
+  if (!(target instanceof HTMLElement)) return;
+  target.classList.remove("field-invalid");
+  target.removeAttribute("aria-invalid");
+}
+
+document.addEventListener("input", (event) => clearInvalidState(event.target));
+document.addEventListener("change", (event) => clearInvalidState(event.target));
+document.addEventListener("reset", (event) => {
+  if (!(event.target instanceof HTMLFormElement)) return;
+  event.target.querySelectorAll(".field-invalid").forEach(clearInvalidState);
+  const container = event.target.closest(".panel") || event.target.closest('[role="dialog"]')?.firstElementChild;
+  container?.classList.remove("shake-horizontal");
+});

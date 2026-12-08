@@ -36,7 +36,6 @@
     <div class="flex flex-wrap items-end gap-3">
       <div><label class="field-label mb-1 block" for="stops-search">Search stops</label><input id="stops-search" class="field-control w-full min-w-56 text-base" type="search" autocomplete="off"></div>
       <p id="empty-note" class="text-sm text-ink-muted" hidden>No stops yet. Add one above.</p>
-      <p id="no-results-note" class="text-sm text-ink-muted" hidden>No stops match this search.</p>
     </div>
   </div>
   <div class="table-shell w-full max-w-full overflow-hidden">
@@ -67,6 +66,7 @@
       </div>
       <button id="modal-close-button" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-2xl leading-none text-ink-muted transition hover:bg-surface-light hover:text-maroon" type="button" aria-label="Close stop form">&times;</button>
     </div>
+    <div data-modal-message class="mb-4 rounded-lg border px-4 py-3" role="status" hidden></div>
 
     <form id="stop-form" novalidate>
       <input type="hidden" id="stop-id">

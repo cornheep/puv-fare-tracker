@@ -1,4 +1,9 @@
 const form = document.getElementById("route-form");
+const modal = document.getElementById("route-modal");
+const openAddButton = document.getElementById("open-add-route");
+const closeModalButton = document.getElementById("modal-close-button");
+const editModeButton = document.getElementById("toggle-edit-mode");
+const editModeIcons = editModeButton.querySelectorAll("svg");
 const idField = document.getElementById("route-id");
 const nameField = document.getElementById("route-name");
 const descriptionField = document.getElementById("route-description");
@@ -11,8 +16,8 @@ const formTitle = document.getElementById("form-title");
 const saveButton = document.getElementById("save-button");
 const cancelButton = document.getElementById("cancel-button");
 const tableBody = document.getElementById("routes-body");
+const actionsHeader = document.getElementById("route-actions-header");
 const emptyNote = document.getElementById("empty-note");
-const noResultsNote = document.getElementById("no-results-note");
 const routesSearch = document.getElementById("routes-search");
 const legPicker = document.getElementById("route-leg-picker");
 const selectedLegsList = document.getElementById("selected-legs");
@@ -23,6 +28,7 @@ let allStops = [];
 let selectedStopIds = [];
 let allRoutes = [];
 let selectedLegIds = [];
+let editMode = false;
 
 function makeCell(text) {
   const cell = document.createElement("td");
@@ -157,10 +163,33 @@ function resetForm() {
   form.reset();
   idField.value = "";
   selectedStopIds = [];
+  selectedLegIds = [];
   formTitle.textContent = "Create a route";
   saveButton.textContent = "Create route";
-  cancelButton.hidden = true;
+  compositionNote.hidden = true;
   renderSelected();
+  renderSelectedLegs();
+}
+
+function openModal() {
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.classList.add("overflow-hidden");
+  window.requestAnimationFrame(() => nameField.focus());
+}
+
+function closeModal() {
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+  modal.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("overflow-hidden");
+}
+
+function closeAndReset() {
+  resetForm();
+  closeModal();
+  clearMessage();
 }
 
 function startEdit(route) {
@@ -171,10 +200,8 @@ function startEdit(route) {
   selectedStopIds = [...route.stop_ids];
   formTitle.textContent = "Edit route #" + route.id;
   saveButton.textContent = "Save changes";
-  cancelButton.hidden = false;
   renderSelected();
-  form.scrollIntoView({ behavior: "smooth" });
-  nameField.focus();
+  openModal();
 }
 
 function renderRoutes() {
@@ -185,7 +212,6 @@ function renderRoutes() {
   );
   tableBody.replaceChildren();
   emptyNote.hidden = allRoutes.length > 0;
-  noResultsNote.hidden = allRoutes.length === 0 || routes.length > 0;
 
   for (const route of routes) {
     const row = document.createElement("tr");
@@ -209,14 +235,30 @@ function renderRoutes() {
     }
     row.appendChild(stopsCell);
 
-    const actions = document.createElement("td");
-    actions.className = "table-actions align-top";
-    actions.appendChild(makeButton("Edit", "btn-secondary", () => startEdit(route)));
-    actions.appendChild(makeButton("Delete", "btn-danger", () => deleteRoute(route)));
-    row.appendChild(actions);
+    if (editMode) {
+      const actions = document.createElement("td");
+      actions.className = "table-actions align-top";
+      actions.appendChild(makeButton("Edit", "btn-secondary", () => startEdit(route)));
+      actions.appendChild(makeButton("Delete", "btn-danger", () => deleteRoute(route)));
+      row.appendChild(actions);
+    }
 
     tableBody.appendChild(row);
   }
+}
+
+function setEditMode(enabled) {
+  editMode = enabled;
+  editModeButton.classList.toggle("border-maroon", editMode);
+  editModeButton.classList.toggle("ring-2", editMode);
+  editModeButton.classList.toggle("ring-maroon/30", editMode);
+  editModeButton.setAttribute("aria-pressed", String(editMode));
+  editModeButton.setAttribute("aria-label", editMode ? "Finish editing routes (Escape)" : "Edit routes (E)");
+  editModeButton.title = editMode ? "Finish editing routes (Esc)" : "Edit routes (E)";
+  editModeIcons[0].classList.toggle("hidden", editMode);
+  editModeIcons[1].classList.toggle("hidden", !editMode);
+  actionsHeader.hidden = !editMode;
+  renderRoutes();
 }
 
 async function loadStops() {
@@ -250,7 +292,7 @@ async function deleteRoute(route) {
     return;
   }
   if (idField.value === String(route.id)) {
-    resetForm();
+    closeAndReset();
   }
   showMessage(result.message);
   loadRoutes();
@@ -258,16 +300,46 @@ async function deleteRoute(route) {
 
 addStopButton.addEventListener("click", () => {
   if (selectedStopIds.length >= 50) {
-    showMessage("A route can have at most 50 stops.", true);
+    showMessage("A route can have at most 50 stops.", true, [selectedList]);
     return;
   }
   if (stopPicker.value === "") {
-    showMessage("Select a stop to add.", true);
+    showMessage("Select a stop to add.", true, [stopPicker]);
     return;
   }
-  clearMessage();
   selectedStopIds.push(Number(stopPicker.value));
   renderSelected();
+  clearInvalidState(selectedList);
+  showMessage("Stop added to the route draft.");
+});
+
+openAddButton.addEventListener("click", () => {
+  resetForm();
+  openModal();
+});
+
+closeModalButton.addEventListener("click", closeAndReset);
+cancelButton.addEventListener("click", closeAndReset);
+modal.addEventListener("click", (event) => {
+  if (event.target === modal) closeAndReset();
+});
+
+editModeButton.addEventListener("click", () => setEditMode(!editMode));
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    if (!modal.classList.contains("hidden")) closeAndReset();
+    if (editMode) setEditMode(false);
+    return;
+  }
+  const target = event.target;
+  const isTyping = target instanceof HTMLElement && (
+    target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
+  );
+  if (event.key.toLowerCase() === "e" && !event.altKey && !event.ctrlKey && !event.metaKey && !isTyping && modal.classList.contains("hidden")) {
+    event.preventDefault();
+    setEditMode(!editMode);
+  }
 });
 
 stopSearch.addEventListener("input", renderPicker);
@@ -275,20 +347,23 @@ routesSearch.addEventListener("input", renderRoutes);
 
 document.getElementById("add-leg-button").addEventListener("click", () => {
   if (legPicker.value === "") {
-    showMessage("Select a saved route leg to add.", true);
+    showMessage("Select a saved route leg to add.", true, [legPicker]);
     return;
   }
   selectedLegIds.push(Number(legPicker.value));
   renderSelectedLegs();
+  clearInvalidState(selectedLegsList);
+  showMessage("Route leg added to the composition.");
 });
 
 composeButton.addEventListener("click", async () => {
   if (selectedLegIds.length < 2) {
-    showMessage("Select at least two saved route legs to compose.", true);
+    showMessage("Select at least two saved route legs to compose.", true, [selectedLegsList]);
     return;
   }
   const result = await apiRequest("/api/routes/compose", "POST", { route_ids: selectedLegIds });
   if (!result.success) {
+    showMessage(result.error, true, [selectedLegsList]);
     compositionNote.textContent = result.error;
     compositionNote.className = "mt-2 text-sm text-red-700";
     compositionNote.hidden = false;
@@ -310,7 +385,7 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   if (selectedStopIds.length < 2) {
-    showMessage("A route needs at least 2 stops.", true);
+    showMessage("A route needs at least 2 stops.", true, [selectedList]);
     return;
   }
 
@@ -329,17 +404,13 @@ form.addEventListener("submit", async (event) => {
   }
 
   if (!result.success) {
-    showMessage(result.error, true);
+    const invalidField = result.error.toLowerCase().includes("route name") ? nameField : selectedList;
+    showMessage(result.error, true, [invalidField]);
     return;
   }
+  closeAndReset();
   showMessage(result.message);
-  resetForm();
   loadRoutes();
-});
-
-cancelButton.addEventListener("click", () => {
-  resetForm();
-  clearMessage();
 });
 
 window.addEventListener("history:applied", (event) => {

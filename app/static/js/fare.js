@@ -73,6 +73,7 @@ function showResult(data) {
   finalFare.textContent = "Estimated fare: " + money(data.final_fare);
   resultNote.textContent = data.note;
   resultPanel.hidden = false;
+  showMessage("Fare estimate calculated.");
 }
 
 async function loadOptions() {
@@ -115,7 +116,10 @@ form.addEventListener("submit", async (event) => {
 
   if (routeSelect.value === "" || categorySelect.value === "") {
     resultPanel.hidden = true;
-    showMessage("Select a route and a passenger category.", true);
+    showMessage("Select a route and a passenger category.", true, [
+      ...(routeSelect.value === "" ? [routeSelect] : []),
+      ...(categorySelect.value === "" ? [categorySelect] : []),
+    ]);
     return;
   }
 
