@@ -151,20 +151,22 @@
 
   <section id="developers" class="border-t border-border-light bg-white px-6 py-14 text-ink sm:px-10 sm:py-20 lg:px-16"
     aria-labelledby="developers-title">
-    <div class="mx-auto w-full max-w-240">
-      <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-maroon">The team</p>
-      <h2 id="developers-title" class="mb-3 text-3xl font-bold sm:text-4xl">Meet the developers</h2>
-      <p class="mb-9 max-w-2xl text-ink-muted">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod
+    <div class="developer-parallax-glow" data-developer-parallax aria-hidden="true"></div>
+    <div class="relative z-10 mx-auto w-full max-w-240">
+      <p class="developer-reveal mb-2 text-sm font-semibold uppercase tracking-widest text-maroon" data-developer-reveal>The team</p>
+      <h2 id="developers-title" class="developer-reveal mb-3 text-3xl font-bold sm:text-4xl" data-developer-reveal>Meet the developers</h2>
+      <p class="developer-reveal mb-9 max-w-2xl text-ink-muted" data-developer-reveal>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod
         tempor incididunt.</p>
 
-      <div role="img" aria-label="Group photo pending"
-        class="mb-6 flex aspect-4/3 w-full items-center justify-center overflow-hidden rounded-lg border border-border-light bg-gold-muted text-sm font-semibold uppercase tracking-widest text-maroon sm:aspect-video">
+      <div role="img" aria-label="Group photo pending" data-developer-reveal data-developer-parallax
+        class="developer-reveal developer-parallax mb-6 flex aspect-4/3 w-full items-center justify-center overflow-hidden rounded-lg border border-border-light bg-gold-muted text-sm font-semibold uppercase tracking-widest text-maroon sm:aspect-video">
         Placeholder
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <article
-          class="rounded-xl border border-border-light bg-white p-4 shadow-sm transition duration-300 ease-in-out hover:scale-[1.02] hover:border-gold hover:shadow-md hover:shadow-gold/20">
+          data-developer-reveal data-developer-parallax
+          class="developer-reveal developer-parallax rounded-xl border border-border-light bg-white p-4 shadow-sm transition duration-300 ease-in-out hover:scale-[1.02] hover:border-gold hover:shadow-md hover:shadow-gold/20">
           <div class="mb-5 flex aspect-4/3 items-center justify-center rounded-lg bg-gold-muted text-sm font-semibold text-maroon">
             Placeholder</div>
           <p class="mb-1 font-mono text-xs uppercase tracking-widest text-maroon">Project Manager</p>
@@ -174,7 +176,8 @@
             amet, consectetur adipiscing elit.</p>
         </article>
         <article
-          class="rounded-xl border border-border-light bg-white p-4 shadow-sm transition duration-300 ease-in-out hover:scale-[1.02] hover:border-gold hover:shadow-md hover:shadow-gold/20">
+          data-developer-reveal data-developer-parallax
+          class="developer-reveal developer-parallax rounded-xl border border-border-light bg-white p-4 shadow-sm transition duration-300 ease-in-out hover:scale-[1.02] hover:border-gold hover:shadow-md hover:shadow-gold/20">
           <div class="mb-5 flex aspect-4/3 items-center justify-center rounded-lg bg-gold-muted text-sm font-semibold text-maroon">
             Placeholder</div>
           <p class="mb-1 font-mono text-xs uppercase tracking-widest text-maroon">Lead Developer • Backend</p>
@@ -184,7 +187,8 @@
             amet, consectetur adipiscing elit.</p>
         </article>
         <article
-          class="rounded-xl border border-border-light bg-white p-4 shadow-sm transition duration-300 ease-in-out hover:scale-[1.02] hover:border-gold hover:shadow-md hover:shadow-gold/20">
+          data-developer-reveal data-developer-parallax
+          class="developer-reveal developer-parallax rounded-xl border border-border-light bg-white p-4 shadow-sm transition duration-300 ease-in-out hover:scale-[1.02] hover:border-gold hover:shadow-md hover:shadow-gold/20">
           <div class="mb-5 flex aspect-4/3 items-center justify-center rounded-lg bg-gold-muted text-sm font-semibold text-maroon">
             Placeholder</div>
           <p class="mb-1 font-mono text-xs uppercase tracking-widest text-maroon">Developer • Frontend</p>
@@ -194,7 +198,8 @@
             amet, consectetur adipiscing elit.</p>
         </article>
         <article
-          class="rounded-xl border border-border-light bg-white p-4 shadow-sm transition duration-300 ease-in-out hover:scale-[1.02] hover:border-gold hover:shadow-md hover:shadow-gold/20">
+          data-developer-reveal data-developer-parallax
+          class="developer-reveal developer-parallax rounded-xl border border-border-light bg-white p-4 shadow-sm transition duration-300 ease-in-out hover:scale-[1.02] hover:border-gold hover:shadow-md hover:shadow-gold/20">
           <div class="mb-5 flex aspect-4/3 items-center justify-center rounded-lg bg-gold-muted text-sm font-semibold text-maroon">
             Placeholder</div>
           <p class="mb-1 font-mono text-xs uppercase tracking-widest text-maroon">Technical Writer</p>
@@ -209,6 +214,10 @@
 
   </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/about.js') }}"></script>
 {% endblock %}
 
 {% block footer %}
