@@ -60,8 +60,12 @@ async function refreshHistoryState() {
   const undoButton = document.getElementById("undo-button");
   const redoButton = document.getElementById("redo-button");
   if (!undoButton || !redoButton) return;
-  undoButton.disabled = historyRequestInFlight || !result.data.can_undo;
-  redoButton.disabled = historyRequestInFlight || !result.data.can_redo;
+  const canUndo = result.data.can_undo;
+  const canRedo = result.data.can_redo;
+  const historyControls = undoButton.closest('[role="group"]');
+  if (historyControls) historyControls.hidden = !canUndo && !canRedo;
+  undoButton.disabled = historyRequestInFlight || !canUndo;
+  redoButton.disabled = historyRequestInFlight || !canRedo;
 }
 
 async function runHistoryAction(action) {

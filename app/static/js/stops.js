@@ -3,6 +3,7 @@ const modal = document.getElementById("stop-modal");
 const openAddButton = document.getElementById("open-add-stop");
 const closeModalButton = document.getElementById("modal-close-button");
 const editModeButton = document.getElementById("toggle-edit-mode");
+const editModeIcons = editModeButton.querySelectorAll("svg");
 const idField = document.getElementById("stop-id");
 const nameField = document.getElementById("stop-name");
 const descriptionField = document.getElementById("stop-description");
@@ -18,10 +19,11 @@ const searchField = document.getElementById("stops-search");
 let allStops = [];
 let editMode = false;
 
-function makeCell(text, stop = null, className = "") {
+function makeCell(text, label, className = "") {
   const cell = document.createElement("td");
   cell.textContent = text;
   cell.className = `align-top ${className}`.trim();
+  cell.dataset.label = label;
 
   return cell;
 }
@@ -86,10 +88,10 @@ function renderStops() {
 
   for (const stop of stops) {
     const row = document.createElement("tr");
-    row.appendChild(makeCell(stop.id, stop));
-    row.appendChild(makeCell(stop.name, stop));
-    row.appendChild(makeCell(stop.description, stop));
-    row.appendChild(makeCell(stop.connection_count, stop));
+    row.appendChild(makeCell(stop.id, "ID", "stop-id-cell"));
+    row.appendChild(makeCell(stop.name, "Name", "stop-name-cell"));
+    row.appendChild(makeCell(stop.description || "—", "Description", "stop-description-cell"));
+    row.appendChild(makeCell(stop.connection_count, "Connections", "stop-connections-cell"));
 
     const actions = document.createElement("td");
     actions.className = "table-actions align-top text-right";
@@ -155,18 +157,40 @@ modal.addEventListener("click", (event) => {
   if (event.target === modal) closeAndReset();
 });
 
-modal.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeAndReset();
-});
-
-editModeButton.addEventListener("click", () => {
-  editMode = !editMode;
-  editModeButton.classList.toggle("bg-maroon", editMode);
-  editModeButton.classList.toggle("text-white", editMode);
+function setEditMode(enabled) {
+  editMode = enabled;
+  editModeButton.classList.toggle("border-maroon", editMode);
+  editModeButton.classList.toggle("ring-2", editMode);
+  editModeButton.classList.toggle("ring-maroon/30", editMode);
   editModeButton.setAttribute("aria-pressed", String(editMode));
+  editModeButton.setAttribute("aria-label", editMode ? "Finish editing stops (Escape)" : "Edit stops (E)");
+  editModeButton.title = editMode ? "Finish editing stops (Esc)" : "Edit stops (E)";
+  editModeIcons[0].classList.toggle("hidden", editMode);
+  editModeIcons[1].classList.toggle("hidden", !editMode);
   actionsCol.hidden = !editMode;
   actionsHeader.hidden = !editMode;
   loadStops();
+}
+
+editModeButton.addEventListener("click", () => {
+  setEditMode(!editMode);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    if (!modal.classList.contains("hidden")) closeAndReset();
+    if (editMode) setEditMode(false);
+    return;
+  }
+
+  const target = event.target;
+  const isTyping = target instanceof HTMLElement && (
+    target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
+  );
+  if (event.key.toLowerCase() === "e" && !event.altKey && !event.ctrlKey && !event.metaKey && !isTyping && modal.classList.contains("hidden")) {
+    event.preventDefault();
+    setEditMode(!editMode);
+  }
 });
 
 form.addEventListener("submit", async (event) => {
