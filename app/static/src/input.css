@@ -271,7 +271,7 @@
     max-width: min(10rem, 100%);
     overflow: hidden;
     border: 1px solid color-mix(in srgb, var(--color-maroon) 16%, white);
-    border-radius: 999px;
+    border-radius: 5px;
     background: color-mix(in srgb, var(--color-maroon) 6%, white);
     padding: 0.2rem 0.55rem;
     color: var(--color-maroon-dark);
@@ -324,6 +324,7 @@
   .stops-page-controls {
     display: flex;
     width: min(32rem, 100%);
+    min-height: 3rem;
     align-items: center;
     gap: 0.75rem;
   }
@@ -340,6 +341,10 @@
     justify-content: flex-end;
     gap: 1rem;
     margin-bottom: 0.75rem;
+  }
+
+  .stops-mobile-fab {
+    display: none;
   }
 
   .directory-empty {
@@ -524,7 +529,24 @@ body[data-page="/fare"] main {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
+  body[data-page="/connections"] .table-shell .data-table {
+    min-width: 42rem;
+  }
+
+  body[data-page="/routes"] .table-shell .data-table {
+    min-width: 52rem;
+  }
+
+  body[data-page="/fare"] .table-shell .data-table,
+  body[data-page="/fare"] .table-shell table {
+    min-width: 36rem;
+  }
+
+  .table-actions {
+    white-space: nowrap;
+  }
+
   body[data-page="/stops"] #stops-table {
     display: block;
   }
@@ -552,7 +574,7 @@ body[data-page="/fare"] main {
 
   body[data-page="/stops"] #stops-table tbody td {
     min-width: 0;
-    border-bottom: 1px solid var(--color-border-light);
+    border-bottom: 0;
     padding: 0.65rem 0.75rem;
   }
 
@@ -574,15 +596,28 @@ body[data-page="/fare"] main {
   }
 
   body[data-page="/stops"] #stops-table tbody .stop-name-cell {
-    font-weight: 700;
+    padding-bottom: 0.15rem;
+    color: var(--color-ink);
+    font-size: 1.5rem;
+    font-weight: 750;
+    line-height: 1.35;
+  }
+
+  body[data-page="/stops"] #stops-table tbody .stop-name-cell::before,
+  body[data-page="/stops"] #stops-table tbody .stop-description-cell::before {
+    display: none;
+  }
+
+  body[data-page="/stops"] #stops-table tbody .stop-description-cell {
+    padding-top: 0.15rem;
+    color: var(--color-ink-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    padding-left: 1rem;
   }
 
   body[data-page="/stops"] #stops-table tbody .table-actions {
     text-align: left;
-  }
-
-  body[data-page="/stops"] #stops-table tbody tr:last-child td {
-    border-bottom: 0;
   }
 
   body[data-page="/stops"] .directory-toolbar {
@@ -598,6 +633,11 @@ body[data-page="/fare"] main {
     width: 100%;
   }
 
+  body[data-page="/stops"] .stops-page-controls #open-add-stop,
+  body[data-page="/stops"] .stops-page-controls .stops-desktop-edit {
+    display: none;
+  }
+
   body[data-page="/stops"] .stops-page-controls .directory-search {
     width: auto;
     min-width: 0;
@@ -607,14 +647,86 @@ body[data-page="/fare"] main {
     width: 100%;
   }
 
+  body[data-page="/stops"] .stops-mobile-fab {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.75rem;
+  }
+
+  body[data-page="/stops"] main {
+    padding-bottom: 6rem;
+  }
+
+  body[data-page="/stops"] .stops-mobile-fab-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.65rem;
+  }
+
+  body[data-page="/stops"] .stops-mobile-fab-menu[hidden] {
+    display: none;
+  }
+
+  body[data-page="/stops"] .stops-mobile-fab-action {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    border: 1px solid var(--color-border-light);
+    border-radius: 9999px;
+    background: white;
+    padding: 0.35rem 0.4rem 0.35rem 1rem;
+    color: var(--color-ink);
+    font-size: 0.9rem;
+    font-weight: 650;
+    box-shadow: 0 8px 24px rgb(26 22 22 / 14%);
+  }
+
+  body[data-page="/stops"] .stops-mobile-fab-icon,
+  body[data-page="/stops"] .stops-mobile-fab-trigger {
+    display: inline-flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--color-maroon);
+    color: white;
+  }
+
+  body[data-page="/stops"] .stops-mobile-fab-trigger {
+    width: 3.5rem;
+    height: 3.5rem;
+    box-shadow: 0 8px 24px rgb(26 22 22 / 22%);
+    transition: transform 160ms ease, background-color 160ms ease;
+  }
+
+  body[data-page="/stops"] .stops-mobile-fab-trigger:hover,
+  body[data-page="/stops"] .stops-mobile-fab-action:hover .stops-mobile-fab-icon {
+    background: var(--color-maroon-dark);
+  }
+
+  body[data-page="/stops"] .stops-mobile-fab.is-open .stops-fab-plus {
+    transform: rotate(45deg);
+  }
+
   body[data-page="/stops"] .stops-table-toolbar {
     justify-content: flex-end;
     gap: 0.75rem;
   }
 
   body[data-page="/stops"] .table-shell {
-    border: 0;
-    background: transparent;
+    border: 1px solid var(--color-border-light);
+    border-radius: 0.75rem;
+    background: white;
   }
 
   body[data-page="/stops"] #stops-table tbody td.directory-empty::before {
@@ -643,6 +755,14 @@ body[data-page="/fare"] main {
     border: 0;
     border-radius: 0;
     background: transparent;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table-shell {
+    border: 1px solid var(--color-border-light);
+    border-radius: 0.75rem;
+    background: white;
+    -webkit-overflow-scrolling: touch;
   }
 
   .directory-table-shell .data-table th,
@@ -651,11 +771,18 @@ body[data-page="/fare"] main {
   }
 }
 
-body[data-page="/stops"] #stops-table tbody tr {
-    border: 0;
-    border-bottom: 1px solid var(--color-border-light);
-    border-radius: 0;
-    background: transparent;
+@media (prefers-reduced-motion: reduce) {
+  body[data-page="/stops"] .stops-mobile-fab-trigger {
+    transition: none;
+  }
+}
+
+@media (max-width: 768px) {
+  body[data-page="/stops"] #stops-table tbody tr {
+    border: 1px solid var(--color-border-light);
+    border-radius: 0.75rem;
+    background: white;
+    box-shadow: 0 2px 8px rgb(26 22 22 / 5%);
   }
 
   body[data-page="/stops"] #stops-table tbody td {
@@ -671,3 +798,4 @@ body[data-page="/stops"] #stops-table tbody tr {
     display: inline;
     min-height: 0;
   }
+}

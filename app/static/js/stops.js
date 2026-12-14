@@ -1,10 +1,18 @@
 const form = document.getElementById("stop-form");
 const modal = document.getElementById("stop-modal");
 const openAddButton = document.getElementById("open-add-stop");
+const mobileAddButton = document.getElementById("mobile-add-stop");
+const editModeButton = document.getElementById("toggle-edit-mode");
+const mobileEditModeButton = document.getElementById("mobile-toggle-edit-mode");
+const actionsCol = document.getElementById("stop-actions-col");
+const actionsHeader = document.getElementById("stop-actions-header");
+const mobileFab = document.getElementById("stops-mobile-fab");
+const mobileFabToggle = document.getElementById("stops-mobile-fab-toggle");
+const mobileFabMenu = document.getElementById("stops-mobile-fab-menu");
 const closeModalButton = document.getElementById("modal-close-button");
 const idField = document.getElementById("stop-id");
 const nameField = document.getElementById("stop-name");
-const descriptionField = document.getElementById("stop-description");
+const descriptionField = document.getElementById("stop-tion");
 const formTitle = document.getElementById("form-title");
 const saveButton = document.getElementById("save-button");
 const cancelButton = document.getElementById("cancel-button");
@@ -12,6 +20,7 @@ const tableBody = document.getElementById("stops-body");
 const searchField = document.getElementById("stops-search");
 const stopsCount = document.getElementById("stops-count");
 let allStops = [];
+let editMode = false;
 const MAX_CONNECTION_BADGES = 5;
 
 function renderConnectionBadges(cell) {
@@ -192,7 +201,7 @@ function renderStops() {
   if (stops.length === 0 && allStops.length > 0) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = 5;
+    cell.colSpan = editMode ? 5 : 4;
     cell.className = "directory-empty text-center text-sm text-ink-muted";
     cell.dataset.label = "Search result";
     cell.textContent = `No stops match “${searchField.value.trim()}”. Try another name or ID.`;
@@ -208,28 +217,30 @@ function renderStops() {
     row.appendChild(makeCell(stop.description || "—", "Description", "stop-description-cell"));
     row.appendChild(makeConnectionCell(stop));
 
-    const actions = document.createElement("td");
-    actions.className = "table-actions align-top text-right whitespace-nowrap";
-    actions.dataset.label = "Actions";
+    if (editMode) {
+      const actions = document.createElement("td");
+      actions.className = "table-actions align-top text-right whitespace-nowrap";
+      actions.dataset.label = "Actions";
 
-    const editButton = document.createElement("button");
-    editButton.type = "button";
-    editButton.className = "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-maroon/20 bg-white px-2 text-sm font-medium text-maroon transition hover:border-maroon hover:bg-maroon hover:text-white focus:outline-none focus:ring-2 focus:ring-maroon/30";
-    editButton.setAttribute("aria-label", `Edit ${stop.name}`);
-    editButton.title = "Edit stop";
-    editButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg><span>Edit</span>';
-    editButton.addEventListener("click", () => startEdit(stop));
-    actions.appendChild(editButton);
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.className = "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-maroon/20 bg-white px-2 text-sm font-medium text-maroon transition hover:border-maroon hover:bg-maroon hover:text-white focus:outline-none focus:ring-2 focus:ring-maroon/30";
+      editButton.setAttribute("aria-label", `Edit ${stop.name}`);
+      editButton.title = "Edit stop";
+      editButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg><span>Edit</span>';
+      editButton.addEventListener("click", () => startEdit(stop));
+      actions.appendChild(editButton);
 
-    const deleteButton = document.createElement("button");
-    deleteButton.type = "button";
-    deleteButton.className = "ml-2 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 bg-white text-red-700 transition hover:border-red-700 hover:bg-red-700 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-200";
-    deleteButton.setAttribute("aria-label", `Delete ${stop.name}`);
-    deleteButton.title = "Delete stop";
-    deleteButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>';
-    deleteButton.addEventListener("click", () => deleteStop(stop));
-    actions.appendChild(deleteButton);
-    row.appendChild(actions);
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "ml-2 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 bg-white text-red-700 transition hover:border-red-700 hover:bg-red-700 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-200";
+      deleteButton.setAttribute("aria-label", `Delete ${stop.name}`);
+      deleteButton.title = "Delete stop";
+      deleteButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>';
+      deleteButton.addEventListener("click", () => deleteStop(stop));
+      actions.appendChild(deleteButton);
+      row.appendChild(actions);
+    }
 
     tableBody.appendChild(row);
   }
@@ -264,6 +275,56 @@ openAddButton.addEventListener("click", () => {
   openModal();
 });
 
+mobileAddButton.addEventListener("click", () => {
+  closeMobileFab();
+  resetForm();
+  openModal();
+});
+
+function setEditMode(enabled) {
+  editMode = enabled;
+  actionsCol.hidden = !editMode;
+  actionsHeader.hidden = !editMode;
+  editModeButton.classList.toggle("text-maroon", editMode);
+  editModeButton.classList.toggle("text-white", false);
+  const editIcons = editModeButton.querySelectorAll("svg");
+  editIcons[0].classList.toggle("hidden", editMode);
+  editIcons[1].classList.toggle("hidden", !editMode);
+  editModeButton.querySelector("span").textContent = editMode ? "Close" : "Edit";
+  editModeButton.setAttribute("aria-pressed", String(editMode));
+  editModeButton.setAttribute("aria-label", editMode ? "Finish editing stops" : "Edit stops");
+  editModeButton.title = editMode ? "Finish editing stops" : "Edit stops";
+  mobileEditModeButton.setAttribute("aria-pressed", String(editMode));
+  mobileEditModeButton.querySelector("span:first-child").textContent = editMode ? "Done editing" : "Edit stops";
+  loadStops();
+}
+
+function closeMobileFab() {
+  mobileFabMenu.hidden = true;
+  mobileFabToggle.setAttribute("aria-expanded", "false");
+  mobileFabToggle.setAttribute("aria-label", "Open stop actions");
+  mobileFab.classList.remove("is-open");
+}
+
+function toggleEditMode() {
+  setEditMode(!editMode);
+  closeMobileFab();
+}
+
+editModeButton.addEventListener("click", toggleEditMode);
+mobileEditModeButton.addEventListener("click", toggleEditMode);
+mobileFabToggle.addEventListener("click", () => {
+  const isOpen = mobileFabToggle.getAttribute("aria-expanded") === "true";
+  mobileFabMenu.hidden = isOpen;
+  mobileFabToggle.setAttribute("aria-expanded", String(!isOpen));
+  mobileFabToggle.setAttribute("aria-label", isOpen ? "Open stop actions" : "Close stop actions");
+  mobileFab.classList.toggle("is-open", !isOpen);
+});
+
+document.addEventListener("click", (event) => {
+  if (!mobileFab.contains(event.target)) closeMobileFab();
+});
+
 closeModalButton.addEventListener("click", closeAndReset);
 cancelButton.addEventListener("click", closeAndReset);
 
@@ -274,6 +335,7 @@ modal.addEventListener("click", (event) => {
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     if (!modal.classList.contains("hidden")) closeAndReset();
+    closeMobileFab();
   }
 });
 
