@@ -24,8 +24,7 @@
   --color-chalk-muted: #A39A9A;
 
   /* Typography */
-  --font-display: "Space Grotesk", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Shared interaction motion */
@@ -46,14 +45,6 @@
     background-attachment: fixed;
     background-position: center;
     background-size: cover;
-  }
-
-  h1,
-  h2,
-  h3,
-  .page-title,
-  .panel-title {
-    font-family: var(--font-display);
   }
 
   *,
