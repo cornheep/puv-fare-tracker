@@ -195,9 +195,21 @@ document.addEventListener("DOMContentLoaded", () => {
   const modal = document.getElementById("welcome-modal");
   const notice = document.getElementById("welcome-notice");
   const summary = document.getElementById("welcome-summary");
+  const tutorial = document.getElementById("welcome-tutorial");
   const nextButton = document.getElementById("welcome-next");
   const continueButton = document.getElementById("welcome-continue");
+  const startTutorialButton = document.getElementById("welcome-start-tutorial");
   const skipCheckbox = document.getElementById("welcome-skip");
+  const tutorialDontShowCheckbox = document.getElementById("tutorial-dont-show");
+  const tutorialStepBadge = document.getElementById("tutorial-step-badge");
+  const tutorialProgress = document.getElementById("tutorial-progress");
+  const tutorialIcon = document.getElementById("tutorial-icon");
+  const tutorialTitle = document.getElementById("tutorial-title");
+  const tutorialDescription = document.getElementById("tutorial-description");
+  const tutorialTip = document.getElementById("tutorial-tip");
+  const tutorialPrevButton = document.getElementById("tutorial-prev");
+  const tutorialNextButton = document.getElementById("tutorial-next");
+  const tutorialSkipButton = document.getElementById("tutorial-skip");
 
   if (!modal || !notice || !summary || !nextButton || !continueButton || !skipCheckbox) return;
 
@@ -215,6 +227,71 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (hasSeenThisSession || hasDismissedOnDevice) return;
 
+  const tutorialSteps = [
+    {
+      title: "1. Add your transit stops",
+      description: "Start on the Stops page to create the terminals, landmarks, or street corners in your network.",
+      tip: "Use the search bar (or press /) to filter stops, press N to add a stop, or toggle Edit to update or remove entries.",
+      icon: '<svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>',
+    },
+    {
+      title: "2. Connect neighboring stops",
+      description: "Go to Connections to set the two-way distance in kilometers between any two stops that link directly.",
+      tip: "Routes use these distances to calculate total trip kilometers, so connect adjacent stops before estimating fares.",
+      icon: '<svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>',
+    },
+    {
+      title: "3. Build ordered routes",
+      description: "Open Routes to arrange at least two stops in travel order, or combine existing saved route legs.",
+      tip: "If any two neighboring stops are not connected yet, the route card will show a helpful reminder.",
+      icon: '<svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"></circle><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path><circle cx="18" cy="5" r="3"></circle></svg>',
+    },
+    {
+      title: "4. Calculate sample fares",
+      description: "Visit the Fare Calculator, choose a saved route and passenger category, and view the full segment-by-segment breakdown.",
+      tip: "Press Ctrl+Enter (or Cmd+Enter) anytime to quickly calculate the fare.",
+      icon: '<svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="10" x2="10" y2="10"></line><line x1="14" y1="10" x2="16" y2="10"></line><line x1="8" y1="14" x2="10" y2="14"></line><line x1="14" y1="14" x2="16" y2="14"></line><line x1="8" y1="18" x2="16" y2="18"></line></svg>',
+    },
+  ];
+
+  let currentTutorialStep = 0;
+
+  function dismissWelcomeModal() {
+    const dontShowAgain = skipCheckbox.checked || (tutorialDontShowCheckbox && tutorialDontShowCheckbox.checked);
+    try {
+      sessionStorage.setItem(sessionKey, "true");
+      if (dontShowAgain) {
+        localStorage.setItem(preferenceKey, "true");
+      }
+    } catch (error) {
+      // The dialog can still be dismissed even when storage is unavailable.
+    }
+
+    window.setDialogOpen(modal, false);
+  }
+
+  function renderTutorialStep() {
+    if (!tutorial) return;
+    const step = tutorialSteps[currentTutorialStep];
+    tutorialStepBadge.textContent = `Step ${currentTutorialStep + 1} of ${tutorialSteps.length}`;
+    tutorialIcon.innerHTML = step.icon;
+    tutorialTitle.textContent = step.title;
+    tutorialDescription.textContent = step.description;
+    tutorialTip.textContent = step.tip;
+
+    tutorialProgress.replaceChildren();
+    tutorialSteps.forEach((_, index) => {
+      const bar = document.createElement("span");
+      bar.className = `h-1.5 rounded-full transition-colors ${index <= currentTutorialStep ? "bg-maroon" : "bg-border-light"}`;
+      tutorialProgress.appendChild(bar);
+    });
+
+    tutorialPrevButton.disabled = currentTutorialStep === 0;
+    tutorialNextButton.textContent = currentTutorialStep === tutorialSteps.length - 1
+      ? "Finish & explore"
+      : "Next step";
+  }
+
   window.setDialogOpen(modal, true);
   requestAnimationFrame(() => nextButton.focus());
 
@@ -223,21 +300,49 @@ document.addEventListener("DOMContentLoaded", () => {
     summary.classList.remove("hidden");
     modal.setAttribute("aria-labelledby", "summary-title");
     modal.setAttribute("aria-describedby", "summary-description");
-    continueButton.focus();
+    (startTutorialButton || continueButton).focus();
   });
 
-  continueButton.addEventListener("click", () => {
-    try {
-      sessionStorage.setItem(sessionKey, "true");
-      if (skipCheckbox.checked) {
-        localStorage.setItem(preferenceKey, "true");
+  if (skipCheckbox && tutorialDontShowCheckbox) {
+    skipCheckbox.addEventListener("change", () => {
+      tutorialDontShowCheckbox.checked = skipCheckbox.checked;
+    });
+    tutorialDontShowCheckbox.addEventListener("change", () => {
+      skipCheckbox.checked = tutorialDontShowCheckbox.checked;
+    });
+  }
+
+  continueButton.addEventListener("click", dismissWelcomeModal);
+
+  if (startTutorialButton && tutorial) {
+    startTutorialButton.addEventListener("click", () => {
+      summary.classList.add("hidden");
+      tutorial.classList.remove("hidden");
+      currentTutorialStep = 0;
+      renderTutorialStep();
+      modal.setAttribute("aria-labelledby", "tutorial-title");
+      modal.setAttribute("aria-describedby", "tutorial-description");
+      tutorialNextButton.focus();
+    });
+
+    tutorialPrevButton.addEventListener("click", () => {
+      if (currentTutorialStep > 0) {
+        currentTutorialStep -= 1;
+        renderTutorialStep();
       }
-    } catch (error) {
-      // The dialog can still be dismissed even when storage is unavailable.
-    }
+    });
 
-    window.setDialogOpen(modal, false);
-  });
+    tutorialNextButton.addEventListener("click", () => {
+      if (currentTutorialStep < tutorialSteps.length - 1) {
+        currentTutorialStep += 1;
+        renderTutorialStep();
+      } else {
+        dismissWelcomeModal();
+      }
+    });
+
+    tutorialSkipButton.addEventListener("click", dismissWelcomeModal);
+  }
 
   modal.addEventListener("keydown", (event) => {
     if (event.key !== "Tab") return;

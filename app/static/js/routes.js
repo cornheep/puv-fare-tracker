@@ -433,6 +433,25 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     if (!modal.classList.contains("hidden")) closeAndReset();
     closeMobileFab();
+    return;
+  }
+
+  const tag = document.activeElement?.tagName;
+  const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || document.activeElement?.isContentEditable;
+  if (isTyping || event.metaKey || event.ctrlKey || event.altKey || !modal.classList.contains("hidden")) {
+    return;
+  }
+
+  if (event.key === "/") {
+    event.preventDefault();
+    routesSearch.focus();
+  } else if (event.key.toLowerCase() === "n" || event.key.toLowerCase() === "a") {
+    event.preventDefault();
+    resetForm();
+    openModal();
+  } else if (event.key.toLowerCase() === "e") {
+    event.preventDefault();
+    toggleEditMode();
   }
 });
 
