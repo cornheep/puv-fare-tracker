@@ -2,8 +2,6 @@ const form = document.getElementById("stop-form");
 const modal = document.getElementById("stop-modal");
 const openAddButton = document.getElementById("open-add-stop");
 const closeModalButton = document.getElementById("modal-close-button");
-const editModeButton = document.getElementById("toggle-edit-mode");
-const editModeIcons = editModeButton.querySelectorAll("svg");
 const idField = document.getElementById("stop-id");
 const nameField = document.getElementById("stop-name");
 const descriptionField = document.getElementById("stop-description");
@@ -11,12 +9,111 @@ const formTitle = document.getElementById("form-title");
 const saveButton = document.getElementById("save-button");
 const cancelButton = document.getElementById("cancel-button");
 const tableBody = document.getElementById("stops-body");
-const actionsCol = document.getElementById("stop-actions-col");
-const actionsHeader = document.getElementById("stop-actions-header");
 const searchField = document.getElementById("stops-search");
 const stopsCount = document.getElementById("stops-count");
 let allStops = [];
-let editMode = false;
+const MAX_CONNECTION_BADGES = 5;
+
+function renderConnectionBadges(cell) {
+  const names = cell.connectionNames || [];
+  const list = cell.querySelector(".connection-name-list");
+  list.replaceChildren();
+
+  if (names.length === 0) {
+    const empty = document.createElement("span");
+    empty.className = "connection-name-badge";
+    empty.textContent = "—";
+    list.appendChild(empty);
+    return;
+  }
+
+  const badges = names.map((name) => {
+    const badge = document.createElement("span");
+    badge.className = "connection-name-badge";
+    badge.textContent = name;
+    badge.title = name;
+    badge.style.flex = "none";
+    badge.style.visibility = "hidden";
+    list.appendChild(badge);
+    return badge;
+  });
+  const moreBadge = document.createElement("span");
+  moreBadge.className = "connection-more-badge";
+  moreBadge.style.visibility = "hidden";
+  list.appendChild(moreBadge);
+
+  const availableWidth = list.clientWidth;
+  const styles = getComputedStyle(list);
+  const columnGap = Number.parseFloat(styles.columnGap) || 0;
+  const rowGap = Number.parseFloat(styles.rowGap) || 0;
+  const badgeWidths = badges.map((badge) => badge.getBoundingClientRect().width);
+  let visibleCount = 0;
+  const maxVisible = Math.min(names.length, MAX_CONNECTION_BADGES);
+
+  for (let candidateCount = maxVisible; candidateCount >= 0; candidateCount -= 1) {
+    const hiddenCount = names.length - candidateCount;
+    moreBadge.textContent = `+${hiddenCount}`;
+    moreBadge.hidden = hiddenCount === 0;
+    const widths = badgeWidths.slice(0, candidateCount);
+    if (hiddenCount > 0) widths.push(moreBadge.getBoundingClientRect().width);
+
+    let rows = 1;
+    let rowWidth = 0;
+    let fits = true;
+    for (const width of widths) {
+      const badgeWidth = Math.min(width, availableWidth);
+      const nextWidth = rowWidth === 0 ? badgeWidth : rowWidth + columnGap + badgeWidth;
+      if (nextWidth > availableWidth) {
+        rows += 1;
+        rowWidth = badgeWidth;
+      } else {
+        rowWidth = nextWidth;
+      }
+      if (rows > 2) {
+        fits = false;
+        break;
+      }
+    }
+
+    if (fits) {
+      visibleCount = candidateCount;
+      break;
+    }
+  }
+
+  /* The list wraps, but keep the cap explicit for very narrow screens. */
+  list.style.maxHeight = `calc(2 * ${badges[0]?.getBoundingClientRect().height || 0}px + ${rowGap}px)`;
+
+  if (visibleCount < names.length) {
+    const hiddenCount = names.length - visibleCount;
+    moreBadge.textContent = `+${hiddenCount}`;
+    moreBadge.hidden = false;
+  } else {
+    moreBadge.hidden = true;
+  }
+
+  badges.forEach((badge) => {
+    badge.style.visibility = "";
+  });
+  moreBadge.style.visibility = "";
+
+  badges.forEach((badge, index) => {
+    badge.hidden = index >= visibleCount;
+  });
+}
+
+function makeConnectionCell(stop) {
+  const cell = document.createElement("td");
+  cell.className = "align-middle stop-connections-cell";
+  cell.dataset.label = "Connections";
+  cell.connectionNames = stop.connected_stop_names || [];
+
+  const list = document.createElement("div");
+  list.className = "connection-name-list";
+  cell.appendChild(list);
+  renderConnectionBadges(cell);
+  return cell;
+}
 
 function makeCell(text, label, className = "") {
   const cell = document.createElement("td");
@@ -33,15 +130,6 @@ function makeCell(text, label, className = "") {
   }
 
   return cell;
-}
-
-function makeButton(label, className, onClick) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = label;
-  button.className = `${className} cursor-pointer`;
-  button.addEventListener("click", onClick);
-  return button;
 }
 
 function openModal() {
@@ -104,7 +192,7 @@ function renderStops() {
   if (stops.length === 0 && allStops.length > 0) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = editMode ? 5 : 4;
+    cell.colSpan = 5;
     cell.className = "directory-empty text-center text-sm text-ink-muted";
     cell.dataset.label = "Search result";
     cell.textContent = `No stops match “${searchField.value.trim()}”. Try another name or ID.`;
@@ -118,31 +206,30 @@ function renderStops() {
     row.appendChild(makeCell(stop.id, "No.", "stop-id-cell"));
     row.appendChild(makeCell(stop.name, "Name", "stop-name-cell"));
     row.appendChild(makeCell(stop.description || "—", "Description", "stop-description-cell"));
-    row.appendChild(makeCell(stop.connection_count, "Connections", "stop-connections-cell"));
+    row.appendChild(makeConnectionCell(stop));
 
     const actions = document.createElement("td");
-    actions.className = "table-actions align-top text-right";
+    actions.className = "table-actions align-top text-right whitespace-nowrap";
+    actions.dataset.label = "Actions";
 
-    if (editMode) {
-      const editButton = document.createElement("button");
-      editButton.type = "button";
-      editButton.className = "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-maroon/20 bg-white text-maroon transition hover:border-maroon hover:bg-maroon hover:text-white focus:outline-none focus:ring-2 focus:ring-maroon/30";
-      editButton.setAttribute("aria-label", `Edit ${stop.name}`);
-      editButton.title = "Edit stop";
-      editButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>';
-      editButton.addEventListener("click", () => startEdit(stop));
-      actions.appendChild(editButton);
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.className = "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-maroon/20 bg-white px-2 text-sm font-medium text-maroon transition hover:border-maroon hover:bg-maroon hover:text-white focus:outline-none focus:ring-2 focus:ring-maroon/30";
+    editButton.setAttribute("aria-label", `Edit ${stop.name}`);
+    editButton.title = "Edit stop";
+    editButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg><span>Edit</span>';
+    editButton.addEventListener("click", () => startEdit(stop));
+    actions.appendChild(editButton);
 
-      const deleteButton = document.createElement("button");
-      deleteButton.type = "button";
-      deleteButton.className = "ml-2 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 bg-white text-red-700 transition hover:border-red-700 hover:bg-red-700 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-200";
-      deleteButton.setAttribute("aria-label", `Delete ${stop.name}`);
-      deleteButton.title = "Delete stop";
-      deleteButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>';
-      deleteButton.addEventListener("click", () => deleteStop(stop));
-      actions.appendChild(deleteButton);
-      row.appendChild(actions);
-    }
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "ml-2 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 bg-white text-red-700 transition hover:border-red-700 hover:bg-red-700 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-200";
+    deleteButton.setAttribute("aria-label", `Delete ${stop.name}`);
+    deleteButton.title = "Delete stop";
+    deleteButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>';
+    deleteButton.addEventListener("click", () => deleteStop(stop));
+    actions.appendChild(deleteButton);
+    row.appendChild(actions);
 
     tableBody.appendChild(row);
   }
@@ -184,39 +271,9 @@ modal.addEventListener("click", (event) => {
   if (event.target === modal) closeAndReset();
 });
 
-function setEditMode(enabled) {
-  editMode = enabled;
-  editModeButton.classList.toggle("border-maroon", editMode);
-  editModeButton.classList.toggle("ring-2", editMode);
-  editModeButton.classList.toggle("ring-maroon/30", editMode);
-  editModeButton.setAttribute("aria-pressed", String(editMode));
-  editModeButton.setAttribute("aria-label", editMode ? "Finish editing stops (Escape)" : "Edit stops (E)");
-  editModeButton.title = editMode ? "Finish editing stops (Esc)" : "Edit stops (E)";
-  editModeIcons[0].classList.toggle("hidden", editMode);
-  editModeIcons[1].classList.toggle("hidden", !editMode);
-  actionsCol.hidden = !editMode;
-  actionsHeader.hidden = !editMode;
-  loadStops();
-}
-
-editModeButton.addEventListener("click", () => {
-  setEditMode(!editMode);
-});
-
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     if (!modal.classList.contains("hidden")) closeAndReset();
-    if (editMode) setEditMode(false);
-    return;
-  }
-
-  const target = event.target;
-  const isTyping = target instanceof HTMLElement && (
-    target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
-  );
-  if (event.key.toLowerCase() === "e" && !event.altKey && !event.ctrlKey && !event.metaKey && !isTyping && modal.classList.contains("hidden")) {
-    event.preventDefault();
-    setEditMode(!editMode);
   }
 });
 
@@ -243,6 +300,19 @@ form.addEventListener("submit", async (event) => {
 });
 
 searchField.addEventListener("input", renderStops);
+
+const resizeObserver = new ResizeObserver((entries) => {
+  for (const entry of entries) {
+    const cell = entry.target.closest(".stop-connections-cell");
+    if (cell) renderConnectionBadges(cell);
+  }
+});
+
+new MutationObserver(() => {
+  document.querySelectorAll("#stops-table .stop-connections-cell .connection-name-list").forEach((list) => {
+    resizeObserver.observe(list);
+  });
+}).observe(tableBody, { childList: true });
 
 window.addEventListener("history:applied", (event) => {
   if (event.detail.affected.includes("stops")) loadStops();

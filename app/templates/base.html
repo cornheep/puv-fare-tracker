@@ -10,7 +10,7 @@
   
   <header class="site-header sticky top-0 z-50 -mb-16 w-full border-b border-white/10 bg-maroon text-white shadow-lg shadow-maroon-dark/10 backdrop-blur-xl">
 
-    <div class="mx-auto flex min-h-16 w-full max-w-240 items-center justify-between gap-3 px-4 py-2 sm:px-6">
+    <div class="mx-auto flex min-h-16 w-full  items-center justify-between gap-3 px-6 py-2 sm:px-8 lg:px-10">
 
       <a class="flex items-center gap-2 text-xl font-bold tracking-wide text-white no-underline" href="/"><img class="h-8 w-8 object-contain" src="{{ url_for('static', filename='images/estribo-logo.png') }}" alt="">ESTRIBO</a>
 
@@ -62,7 +62,7 @@
     </div>
   </header>
 
-  <main class="{% block main_class %}mx-auto max-w-240 flex-1 p-4{% endblock %}">
+  <main class="{% block main_class %} mx-auto w-full flex-1 px-6 py-6 sm:px-8 {% endblock %}">
     <div id="message" class="toast-message" role="status" aria-live="polite" hidden>
       <span data-message-text></span>
       <button type="button" class="toast-dismiss" aria-label="Dismiss notification">&times;</button>
@@ -70,8 +70,8 @@
     {% block content %}{% endblock %}
   </main>
 
-  {% block footer %}<footer class="border-t border-maroon-dark bg-maroon-dark px-4 py-6 text-sm text-chalk-muted">
-    <div class="mx-auto flex max-w-240 flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
+  {% block footer %}<footer class="border-t border-maroon-dark bg-maroon-dark px-6 py-6 text-sm text-chalk-muted sm:px-8 lg:px-10">
+    <div class="mx-auto flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
       <p>© Estribo · PUV Fare Tracker</p>
       <a href="/about" class="text-white no-underline transition hover:text-gold">About this project</a>
     </div>

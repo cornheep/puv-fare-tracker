@@ -2,8 +2,6 @@ const form = document.getElementById("route-form");
 const modal = document.getElementById("route-modal");
 const openAddButton = document.getElementById("open-add-route");
 const closeModalButton = document.getElementById("modal-close-button");
-const editModeButton = document.getElementById("toggle-edit-mode");
-const editModeIcons = editModeButton.querySelectorAll("svg");
 const idField = document.getElementById("route-id");
 const nameField = document.getElementById("route-name");
 const descriptionField = document.getElementById("route-description");
@@ -16,7 +14,6 @@ const formTitle = document.getElementById("form-title");
 const saveButton = document.getElementById("save-button");
 const cancelButton = document.getElementById("cancel-button");
 const tableBody = document.getElementById("routes-body");
-const actionsHeader = document.getElementById("route-actions-header");
 const emptyNote = document.getElementById("empty-note");
 const routesSearch = document.getElementById("routes-search");
 const legPicker = document.getElementById("route-leg-picker");
@@ -28,7 +25,6 @@ let allStops = [];
 let selectedStopIds = [];
 let allRoutes = [];
 let selectedLegIds = [];
-let editMode = false;
 
 function makeCell(text) {
   const cell = document.createElement("td");
@@ -235,30 +231,14 @@ function renderRoutes() {
     }
     row.appendChild(stopsCell);
 
-    if (editMode) {
-      const actions = document.createElement("td");
-      actions.className = "table-actions align-top";
-      actions.appendChild(makeButton("Edit", "btn-secondary", () => startEdit(route)));
-      actions.appendChild(makeButton("Delete", "btn-danger", () => deleteRoute(route)));
-      row.appendChild(actions);
-    }
+    const actions = document.createElement("td");
+    actions.className = "table-actions align-top whitespace-nowrap";
+    actions.appendChild(makeButton("Edit", "btn-secondary mr-2", () => startEdit(route)));
+    actions.appendChild(makeButton("Delete", "btn-danger", () => deleteRoute(route)));
+    row.appendChild(actions);
 
     tableBody.appendChild(row);
   }
-}
-
-function setEditMode(enabled) {
-  editMode = enabled;
-  editModeButton.classList.toggle("border-maroon", editMode);
-  editModeButton.classList.toggle("ring-2", editMode);
-  editModeButton.classList.toggle("ring-maroon/30", editMode);
-  editModeButton.setAttribute("aria-pressed", String(editMode));
-  editModeButton.setAttribute("aria-label", editMode ? "Finish editing routes (Escape)" : "Edit routes (E)");
-  editModeButton.title = editMode ? "Finish editing routes (Esc)" : "Edit routes (E)";
-  editModeIcons[0].classList.toggle("hidden", editMode);
-  editModeIcons[1].classList.toggle("hidden", !editMode);
-  actionsHeader.hidden = !editMode;
-  renderRoutes();
 }
 
 async function loadStops() {
@@ -324,21 +304,9 @@ modal.addEventListener("click", (event) => {
   if (event.target === modal) closeAndReset();
 });
 
-editModeButton.addEventListener("click", () => setEditMode(!editMode));
-
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     if (!modal.classList.contains("hidden")) closeAndReset();
-    if (editMode) setEditMode(false);
-    return;
-  }
-  const target = event.target;
-  const isTyping = target instanceof HTMLElement && (
-    target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
-  );
-  if (event.key.toLowerCase() === "e" && !event.altKey && !event.ctrlKey && !event.metaKey && !isTyping && modal.classList.contains("hidden")) {
-    event.preventDefault();
-    setEditMode(!editMode);
   }
 });
 

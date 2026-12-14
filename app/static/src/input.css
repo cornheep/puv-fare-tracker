@@ -252,6 +252,46 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .connection-name-list {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    max-height: 3.5rem;
+    align-content: flex-start;
+    align-items: flex-start;
+    gap: 0.35rem;
+    overflow: hidden;
+    flex-wrap: wrap;
+  }
+
+  .connection-name-badge,
+  .connection-more-badge {
+    display: inline-block;
+    min-width: 0;
+    max-width: min(10rem, 100%);
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--color-maroon) 16%, white);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-maroon) 6%, white);
+    padding: 0.2rem 0.55rem;
+    color: var(--color-maroon-dark);
+    font-size: 0.72rem;
+    font-weight: 650;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .connection-more-badge {
+    flex: none;
+    background: var(--color-elevated-light);
+  }
+
+  .connection-name-badge[hidden],
+  .connection-more-badge[hidden] {
+    display: none;
+  }
+
   .directory-toolbar {
     display: flex;
     align-items: end;
@@ -279,6 +319,27 @@
     width: 100%;
     min-height: 2.75rem;
     padding-left: 2.75rem;
+  }
+
+  .stops-page-controls {
+    display: flex;
+    width: min(32rem, 100%);
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .stops-page-controls .directory-search {
+    flex: 1 1 16rem;
+    width: auto;
+  }
+
+  .stops-table-toolbar {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
   }
 
   .directory-empty {
@@ -436,7 +497,7 @@ body[data-page="/connections"] main,
 body[data-page="/routes"] main,
 body[data-page="/fare"] main {
   width: 100%;
-  max-width: 60rem;
+  /* max-width: 70rem; */
 }
 
 @media (max-width: 900px) {
@@ -529,8 +590,26 @@ body[data-page="/fare"] main {
     flex-direction: column;
   }
 
+  body[data-page="/stops"] .stops-page-header {
+    align-items: stretch;
+  }
+
+  body[data-page="/stops"] .stops-page-controls {
+    width: 100%;
+  }
+
+  body[data-page="/stops"] .stops-page-controls .directory-search {
+    width: auto;
+    min-width: 0;
+  }
+
   body[data-page="/stops"] .directory-search {
     width: 100%;
+  }
+
+  body[data-page="/stops"] .stops-table-toolbar {
+    justify-content: flex-end;
+    gap: 0.75rem;
   }
 
   body[data-page="/stops"] .table-shell {

@@ -126,7 +126,16 @@ def read_stop_fields():
 
 
 def stop_view(stop):
-    return {**stop, "connection_count": len(graph.neighbors(stop["id"]))}
+    neighbor_ids = graph.neighbors(stop["id"])
+    connected_stop_names = sorted(
+        (stops_by_id[neighbor_id]["name"] for neighbor_id in neighbor_ids),
+        key=str.casefold,
+    )
+    return {
+        **stop,
+        "connection_count": len(connected_stop_names),
+        "connected_stop_names": connected_stop_names,
+    }
 
 
 def read_stop_id(payload, key, label):

@@ -2,8 +2,6 @@ const form = document.getElementById("connection-form");
 const modal = document.getElementById("connection-modal");
 const openAddButton = document.getElementById("open-add-connection");
 const closeModalButton = document.getElementById("modal-close-button");
-const editModeButton = document.getElementById("toggle-edit-mode");
-const editModeIcons = editModeButton.querySelectorAll("svg");
 const idField = document.getElementById("connection-id");
 const stopASelect = document.getElementById("stop-a");
 const stopBSelect = document.getElementById("stop-b");
@@ -12,11 +10,9 @@ const formTitle = document.getElementById("form-title");
 const saveButton = document.getElementById("save-button");
 const cancelButton = document.getElementById("cancel-button");
 const tableBody = document.getElementById("connections-body");
-const actionsHeader = document.getElementById("connection-actions-header");
 const emptyNote = document.getElementById("empty-note");
 const searchField = document.getElementById("connections-search");
 let allConnections = [];
-let editMode = false;
 
 function makeCell(text) {
   const cell = document.createElement("td");
@@ -109,30 +105,14 @@ function renderConnections() {
     row.appendChild(makeCell(connection.stop_b_name));
     row.appendChild(makeCell(connection.distance_km));
 
-    if (editMode) {
-      const actions = document.createElement("td");
-      actions.className = "table-actions align-top";
-      actions.appendChild(makeButton("Edit distance", "btn-secondary", () => startEdit(connection)));
-      actions.appendChild(makeButton("Delete", "btn-danger", () => deleteConnection(connection)));
-      row.appendChild(actions);
-    }
+    const actions = document.createElement("td");
+    actions.className = "table-actions align-top whitespace-nowrap";
+    actions.appendChild(makeButton("Edit distance", "btn-secondary mr-2", () => startEdit(connection)));
+    actions.appendChild(makeButton("Delete", "btn-danger", () => deleteConnection(connection)));
+    row.appendChild(actions);
 
     tableBody.appendChild(row);
   }
-}
-
-function setEditMode(enabled) {
-  editMode = enabled;
-  editModeButton.classList.toggle("border-maroon", editMode);
-  editModeButton.classList.toggle("ring-2", editMode);
-  editModeButton.classList.toggle("ring-maroon/30", editMode);
-  editModeButton.setAttribute("aria-pressed", String(editMode));
-  editModeButton.setAttribute("aria-label", editMode ? "Finish editing connections (Escape)" : "Edit connections (E)");
-  editModeButton.title = editMode ? "Finish editing connections (Esc)" : "Edit connections (E)";
-  editModeIcons[0].classList.toggle("hidden", editMode);
-  editModeIcons[1].classList.toggle("hidden", !editMode);
-  actionsHeader.hidden = !editMode;
-  renderConnections();
 }
 
 async function loadStops() {
@@ -185,21 +165,9 @@ modal.addEventListener("click", (event) => {
   if (event.target === modal) closeAndReset();
 });
 
-editModeButton.addEventListener("click", () => setEditMode(!editMode));
-
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     if (!modal.classList.contains("hidden")) closeAndReset();
-    if (editMode) setEditMode(false);
-    return;
-  }
-  const target = event.target;
-  const isTyping = target instanceof HTMLElement && (
-    target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
-  );
-  if (event.key.toLowerCase() === "e" && !event.altKey && !event.ctrlKey && !event.metaKey && !isTyping && modal.classList.contains("hidden")) {
-    event.preventDefault();
-    setEditMode(!editMode);
   }
 });
 
