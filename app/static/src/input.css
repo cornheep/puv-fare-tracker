@@ -26,6 +26,10 @@
   /* Typography */
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Shared interaction motion */
+  --ease-ui-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-ui-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @layer base {
@@ -126,7 +130,16 @@
     border-radius: 0.625rem;
     padding: 0.625rem 1rem;
     font-weight: 650;
-    transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 140ms var(--ease-ui-out);
+  }
+
+  .btn-primary:active,
+  .btn-secondary:active,
+  .btn-danger:active,
+  #toggle-edit-mode:active,
+  .stops-mobile-fab-action:active,
+  .stops-mobile-fab-trigger:active {
+    transform: scale(0.97);
   }
 
   .btn-primary {
@@ -136,7 +149,6 @@
 
   .btn-primary:hover {
     background: var(--color-maroon-dark);
-    transform: translateY(-1px);
   }
 
   .btn-secondary {
@@ -199,7 +211,7 @@
   .data-table th,
   .data-table td {
     border-bottom: 1px solid var(--color-border-light);
-    padding: 0.75rem 0.875rem;
+    padding: 0.875rem 1rem;
     vertical-align: top;
     overflow-wrap: anywhere;
   }
@@ -323,22 +335,25 @@
 
   .stops-page-controls {
     display: flex;
-    width: min(32rem, 100%);
+    flex: 0 1 32rem;
+    min-width: 0;
     min-height: 3rem;
     align-items: center;
     gap: 0.75rem;
   }
 
   .stops-page-controls .directory-search {
-    flex: 1 1 16rem;
+    flex: 1 1 12rem;
     width: auto;
+    min-width: 0;
   }
 
-  .stops-table-toolbar {
+  .stops-table-toolbar,
+  .directory-table-toolbar {
     display: flex;
     min-height: 2.75rem;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
     gap: 1rem;
     margin-bottom: 0.75rem;
   }
@@ -381,7 +396,14 @@
     border-radius: 0.75rem;
     padding: 0.875rem 1rem;
     box-shadow: 0 12px 32px rgb(26 22 22 / 18%);
-    animation: toast-enter 180ms ease-out;
+    opacity: 0;
+    transform: translateY(-0.5rem);
+    transition: opacity 200ms var(--ease-ui-out), transform 200ms var(--ease-ui-out);
+  }
+
+  .toast-message[data-visible="true"] {
+    opacity: 1;
+    transform: translateY(0);
   }
 
   .toast-message[hidden] {
@@ -423,11 +445,6 @@
     animation: shake-horizontal 420ms ease-in-out;
   }
 
-  @keyframes toast-enter {
-    from { opacity: 0; transform: translateY(-0.5rem); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
   @keyframes shake-horizontal {
     0%, 100% { transform: translateX(0); }
     20%, 60% { transform: translateX(-0.5rem); }
@@ -435,10 +452,116 @@
   }
 }
 
+.dialog-overlay {
+  isolation: isolate;
+  overflow-y: auto;
+  background-color: transparent !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:active) {
+    transform: translateY(-1px);
+  }
+}
+
+.dialog-overlay::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: var(--dialog-scrim, rgb(0 0 0 / 50%));
+  content: "";
+  opacity: 0;
+  transition: opacity 220ms var(--ease-ui-out);
+}
+
+.dialog-overlay[data-open="true"]::before {
+  opacity: 1;
+}
+
+.dialog-panel {
+  position: relative;
+  z-index: 1;
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 220ms var(--ease-ui-out), transform 220ms var(--ease-ui-out);
+}
+
+.dialog-overlay[data-open="true"] .dialog-panel {
+  opacity: 1;
+  transform: scale(1);
+}
+
+#confirm-dialog::before {
+  --dialog-scrim: rgb(26 22 22 / 65%);
+}
+
+#welcome-modal::before {
+  --dialog-scrim: rgb(26 22 22 / 75%);
+}
+
+.stops-mobile-fab-menu {
+  transform: translateY(0.5rem) scale(0.96);
+  transform-origin: bottom right;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms var(--ease-ui-out), transform 180ms var(--ease-ui-out);
+}
+
+.stops-mobile-fab-menu.is-open {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mobile-nav-panel {
+  transform: translateX(100%);
+  transition: transform 250ms var(--ease-ui-drawer), opacity 200ms var(--ease-ui-out);
+}
+
+.mobile-nav-panel.is-open {
+  transform: translateX(0);
+}
+
+.mobile-nav-backdrop {
+  transition: opacity 200ms var(--ease-ui-out);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .toast-message,
   .shake-horizontal {
     animation: none;
+  }
+
+  .dialog-overlay::before,
+  .dialog-panel,
+  .toast-message,
+  .stops-mobile-fab-menu,
+  .mobile-nav-backdrop {
+    transition-duration: 200ms;
+  }
+
+  .dialog-panel,
+  .dialog-overlay[data-open="true"] .dialog-panel,
+  .stops-mobile-fab-menu,
+  .stops-mobile-fab-menu.is-open,
+  .mobile-nav-panel.is-open,
+  .toast-message,
+  .toast-message[data-visible="true"] {
+    transform: none;
+  }
+
+  .mobile-nav-panel {
+    transform: none;
+    transition: opacity 200ms ease;
+  }
+
+  .btn-primary:active,
+  .btn-secondary:active,
+  .btn-danger:active,
+  #toggle-edit-mode:active,
+  .stops-mobile-fab-action:active,
+  .stops-mobile-fab-trigger:active {
+    transform: none;
   }
 }
 
@@ -530,39 +653,40 @@ body[data-page="/fare"] main {
 }
 
 @media (max-width: 768px) {
-  body[data-page="/connections"] .table-shell .data-table {
-    min-width: 42rem;
-  }
-
-  body[data-page="/routes"] .table-shell .data-table {
-    min-width: 52rem;
-  }
-
-  body[data-page="/fare"] .table-shell .data-table,
-  body[data-page="/fare"] .table-shell table {
-    min-width: 36rem;
-  }
-
   .table-actions {
     white-space: nowrap;
   }
 
-  body[data-page="/stops"] #stops-table {
+  body[data-page="/stops"] #stops-table,
+  body[data-page="/connections"] #connections-table,
+  body[data-page="/routes"] #routes-table,
+  body[data-page="/fare"] #segments-table {
     display: block;
   }
 
   body[data-page="/stops"] #stops-table colgroup,
-  body[data-page="/stops"] #stops-table thead {
+  body[data-page="/stops"] #stops-table thead,
+  body[data-page="/connections"] #connections-table colgroup,
+  body[data-page="/connections"] #connections-table thead,
+  body[data-page="/routes"] #routes-table colgroup,
+  body[data-page="/routes"] #routes-table thead,
+  body[data-page="/fare"] #segments-table thead {
     display: none;
   }
 
-  body[data-page="/stops"] #stops-table tbody {
+  body[data-page="/stops"] #stops-table tbody,
+  body[data-page="/connections"] #connections-table tbody,
+  body[data-page="/routes"] #routes-table tbody,
+  body[data-page="/fare"] #segments-table tbody {
     display: grid;
     gap: 0.75rem;
-    padding: 0.75rem;
+    padding: 0;
   }
 
-  body[data-page="/stops"] #stops-table tbody tr {
+  body[data-page="/stops"] #stops-table tbody tr,
+  body[data-page="/connections"] #connections-table tbody tr,
+  body[data-page="/routes"] #routes-table tbody tr,
+  body[data-page="/fare"] #segments-table tbody tr {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     height: auto;
@@ -570,15 +694,27 @@ body[data-page="/fare"] main {
     border: 1px solid var(--color-border-light);
     border-radius: 0.75rem;
     background: white;
+    box-shadow: 0 2px 8px rgb(26 22 22 / 5%);
   }
 
-  body[data-page="/stops"] #stops-table tbody td {
+  body[data-page="/fare"] #segments-table tbody tr {
+    border: 0;
+  }
+
+  body[data-page="/stops"] #stops-table tbody td,
+  body[data-page="/connections"] #connections-table tbody td,
+  body[data-page="/routes"] #routes-table tbody td,
+  body[data-page="/fare"] #segments-table tbody td {
     min-width: 0;
     border-bottom: 0;
     padding: 0.65rem 0.75rem;
+    text-align: left;
   }
 
-  body[data-page="/stops"] #stops-table tbody td::before {
+  body[data-page="/stops"] #stops-table tbody td::before,
+  body[data-page="/connections"] #connections-table tbody td::before,
+  body[data-page="/routes"] #routes-table tbody td::before,
+  body[data-page="/fare"] #segments-table tbody td::before {
     display: block;
     margin-bottom: 0.2rem;
     color: var(--color-ink-muted);
@@ -591,7 +727,9 @@ body[data-page="/fare"] main {
 
   body[data-page="/stops"] #stops-table tbody .stop-description-cell,
   body[data-page="/stops"] #stops-table tbody .stop-connections-cell,
-  body[data-page="/stops"] #stops-table tbody .table-actions {
+  body[data-page="/stops"] #stops-table tbody .table-actions,
+  body[data-page="/connections"] #connections-table tbody .table-actions,
+  body[data-page="/routes"] #routes-table tbody .table-actions {
     grid-column: 1 / -1;
   }
 
@@ -616,38 +754,56 @@ body[data-page="/fare"] main {
     padding-left: 1rem;
   }
 
-  body[data-page="/stops"] #stops-table tbody .table-actions {
+  body[data-page="/stops"] #stops-table tbody .table-actions,
+  body[data-page="/connections"] #connections-table tbody .table-actions,
+  body[data-page="/routes"] #routes-table tbody .table-actions {
     text-align: left;
   }
 
-  body[data-page="/stops"] .directory-toolbar {
+  body[data-page="/stops"] .directory-toolbar,
+  body[data-page="/connections"] .directory-toolbar,
+  body[data-page="/routes"] .directory-toolbar {
     align-items: stretch;
     flex-direction: column;
   }
 
-  body[data-page="/stops"] .stops-page-header {
+  body[data-page="/stops"] .stops-page-header,
+  body[data-page="/connections"] .stops-page-header,
+  body[data-page="/routes"] .stops-page-header {
     align-items: stretch;
   }
 
-  body[data-page="/stops"] .stops-page-controls {
+  body[data-page="/stops"] .stops-page-controls,
+  body[data-page="/connections"] .stops-page-controls,
+  body[data-page="/routes"] .stops-page-controls {
     width: 100%;
   }
 
   body[data-page="/stops"] .stops-page-controls #open-add-stop,
-  body[data-page="/stops"] .stops-page-controls .stops-desktop-edit {
+  body[data-page="/stops"] .stops-page-controls .stops-desktop-edit,
+  body[data-page="/connections"] .stops-page-controls #open-add-connection,
+  body[data-page="/connections"] .stops-page-controls .stops-desktop-edit,
+  body[data-page="/routes"] .stops-page-controls #open-add-route,
+  body[data-page="/routes"] .stops-page-controls .stops-desktop-edit {
     display: none;
   }
 
-  body[data-page="/stops"] .stops-page-controls .directory-search {
+  body[data-page="/stops"] .stops-page-controls .directory-search,
+  body[data-page="/connections"] .stops-page-controls .directory-search,
+  body[data-page="/routes"] .stops-page-controls .directory-search {
     width: auto;
     min-width: 0;
   }
 
-  body[data-page="/stops"] .directory-search {
+  body[data-page="/stops"] .directory-search,
+  body[data-page="/connections"] .directory-search,
+  body[data-page="/routes"] .directory-search {
     width: 100%;
   }
 
-  body[data-page="/stops"] .stops-mobile-fab {
+  body[data-page="/stops"] .stops-mobile-fab,
+  body[data-page="/connections"] .stops-mobile-fab,
+  body[data-page="/routes"] .stops-mobile-fab {
     position: fixed;
     right: max(1rem, env(safe-area-inset-right));
     bottom: max(1rem, env(safe-area-inset-bottom));
@@ -658,22 +814,30 @@ body[data-page="/fare"] main {
     gap: 0.75rem;
   }
 
-  body[data-page="/stops"] main {
+  body[data-page="/stops"] main,
+  body[data-page="/connections"] main,
+  body[data-page="/routes"] main {
     padding-bottom: 6rem;
   }
 
-  body[data-page="/stops"] .stops-mobile-fab-menu {
+  body[data-page="/stops"] .stops-mobile-fab-menu,
+  body[data-page="/connections"] .stops-mobile-fab-menu,
+  body[data-page="/routes"] .stops-mobile-fab-menu {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: 0.65rem;
   }
 
-  body[data-page="/stops"] .stops-mobile-fab-menu[hidden] {
+  body[data-page="/stops"] .stops-mobile-fab-menu[hidden],
+  body[data-page="/connections"] .stops-mobile-fab-menu[hidden],
+  body[data-page="/routes"] .stops-mobile-fab-menu[hidden] {
     display: none;
   }
 
-  body[data-page="/stops"] .stops-mobile-fab-action {
+  body[data-page="/stops"] .stops-mobile-fab-action,
+  body[data-page="/connections"] .stops-mobile-fab-action,
+  body[data-page="/routes"] .stops-mobile-fab-action {
     display: inline-flex;
     min-height: 2.75rem;
     align-items: center;
@@ -689,7 +853,11 @@ body[data-page="/fare"] main {
   }
 
   body[data-page="/stops"] .stops-mobile-fab-icon,
-  body[data-page="/stops"] .stops-mobile-fab-trigger {
+  body[data-page="/stops"] .stops-mobile-fab-trigger,
+  body[data-page="/connections"] .stops-mobile-fab-icon,
+  body[data-page="/connections"] .stops-mobile-fab-trigger,
+  body[data-page="/routes"] .stops-mobile-fab-icon,
+  body[data-page="/routes"] .stops-mobile-fab-trigger {
     display: inline-flex;
     width: 2.75rem;
     height: 2.75rem;
@@ -702,41 +870,58 @@ body[data-page="/fare"] main {
     color: white;
   }
 
-  body[data-page="/stops"] .stops-mobile-fab-trigger {
+  body[data-page="/stops"] .stops-mobile-fab-trigger,
+  body[data-page="/connections"] .stops-mobile-fab-trigger,
+  body[data-page="/routes"] .stops-mobile-fab-trigger {
     width: 3.5rem;
     height: 3.5rem;
     box-shadow: 0 8px 24px rgb(26 22 22 / 22%);
-    transition: transform 160ms ease, background-color 160ms ease;
+    transition: transform 140ms var(--ease-ui-out), background-color 150ms ease;
   }
 
   body[data-page="/stops"] .stops-mobile-fab-trigger:hover,
-  body[data-page="/stops"] .stops-mobile-fab-action:hover .stops-mobile-fab-icon {
+  body[data-page="/stops"] .stops-mobile-fab-action:hover .stops-mobile-fab-icon,
+  body[data-page="/connections"] .stops-mobile-fab-trigger:hover,
+  body[data-page="/connections"] .stops-mobile-fab-action:hover .stops-mobile-fab-icon,
+  body[data-page="/routes"] .stops-mobile-fab-trigger:hover,
+  body[data-page="/routes"] .stops-mobile-fab-action:hover .stops-mobile-fab-icon {
     background: var(--color-maroon-dark);
   }
 
-  body[data-page="/stops"] .stops-mobile-fab.is-open .stops-fab-plus {
+  body[data-page="/stops"] .stops-mobile-fab.is-open .stops-fab-plus,
+  body[data-page="/connections"] .stops-mobile-fab.is-open .stops-fab-plus,
+  body[data-page="/routes"] .stops-mobile-fab.is-open .stops-fab-plus {
     transform: rotate(45deg);
   }
 
-  body[data-page="/stops"] .stops-table-toolbar {
-    justify-content: flex-end;
+  body[data-page="/stops"] .stops-table-toolbar,
+  body[data-page="/connections"] .stops-table-toolbar,
+  body[data-page="/routes"] .stops-table-toolbar {
+    justify-content: space-between;
     gap: 0.75rem;
   }
 
-  body[data-page="/stops"] .table-shell {
+  body[data-page="/stops"] .table-shell,
+  body[data-page="/connections"] .table-shell,
+  body[data-page="/routes"] .table-shell {
     border: 1px solid var(--color-border-light);
     border-radius: 0.75rem;
     background: white;
   }
 
-  body[data-page="/stops"] #stops-table tbody td.directory-empty::before {
+  body[data-page="/stops"] #stops-table tbody td.directory-empty::before,
+  body[data-page="/connections"] #connections-table tbody td.directory-empty::before,
+  body[data-page="/routes"] #routes-table tbody td.directory-empty::before {
     display: none;
   }
 
-  body[data-page="/stops"] #stops-table tbody tr:has(td.directory-empty) {
+  body[data-page="/stops"] #stops-table tbody tr:has(td.directory-empty),
+  body[data-page="/connections"] #connections-table tbody tr:has(td.directory-empty),
+  body[data-page="/routes"] #routes-table tbody tr:has(td.directory-empty) {
     display: block;
     border: 0;
     background: transparent;
+    box-shadow: none;
   }
 
   .directory-panel {
@@ -773,7 +958,7 @@ body[data-page="/fare"] main {
 
 @media (prefers-reduced-motion: reduce) {
   body[data-page="/stops"] .stops-mobile-fab-trigger {
-    transition: none;
+    transition: background-color 150ms ease;
   }
 }
 
@@ -789,12 +974,16 @@ body[data-page="/fare"] main {
     border-bottom: 0;
   }
 
-  body[data-page="/stops"] #stops-table tbody .stop-id-cell::before {
+  body[data-page="/stops"] #stops-table tbody .stop-id-cell::before,
+  body[data-page="/connections"] #connections-table tbody .stop-id-cell::before,
+  body[data-page="/routes"] #routes-table tbody .stop-id-cell::before {
     display: inline;
     margin: 0 0.35rem 0 0;
   }
 
-  body[data-page="/stops"] #stops-table tbody .stop-id-cell .stop-id-badge {
+  body[data-page="/stops"] #stops-table tbody .stop-id-cell .stop-id-badge,
+  body[data-page="/connections"] #connections-table tbody .stop-id-cell .stop-id-badge,
+  body[data-page="/routes"] #routes-table tbody .stop-id-cell .stop-id-badge {
     display: inline;
     min-height: 0;
   }

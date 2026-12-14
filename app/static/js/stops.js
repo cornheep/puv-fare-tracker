@@ -12,7 +12,7 @@ const mobileFabMenu = document.getElementById("stops-mobile-fab-menu");
 const closeModalButton = document.getElementById("modal-close-button");
 const idField = document.getElementById("stop-id");
 const nameField = document.getElementById("stop-name");
-const descriptionField = document.getElementById("stop-tion");
+const descriptionField = document.getElementById("stop-description");
 const formTitle = document.getElementById("form-title");
 const saveButton = document.getElementById("save-button");
 const cancelButton = document.getElementById("cancel-button");
@@ -142,18 +142,12 @@ function makeCell(text, label, className = "") {
 }
 
 function openModal() {
-  modal.classList.remove("hidden");
-  modal.classList.add("flex");
-  modal.setAttribute("aria-hidden", "false");
-  document.body.classList.add("overflow-hidden");
+  window.setDialogOpen(modal, true);
   window.requestAnimationFrame(() => nameField.focus());
 }
 
 function closeModal() {
-  modal.classList.add("hidden");
-  modal.classList.remove("flex");
-  modal.setAttribute("aria-hidden", "true");
-  document.body.classList.remove("overflow-hidden");
+  window.setDialogOpen(modal, false);
 }
 
 function resetForm() {
@@ -258,7 +252,7 @@ async function loadStops() {
 
 async function deleteStop(stop) {
   const question = 'Delete the stop "' + stop.name + '"? Its connections will also be removed.';
-  if (!confirm(question)) return;
+  if (!await window.confirmAction(question)) return;
 
   const result = await apiRequest("/api/stops/" + stop.id, "DELETE");
   if (!result.success) {
@@ -299,11 +293,17 @@ function setEditMode(enabled) {
   loadStops();
 }
 
+let mobileFabHideTimer;
+
 function closeMobileFab() {
-  mobileFabMenu.hidden = true;
+  window.clearTimeout(mobileFabHideTimer);
+  mobileFabMenu.classList.remove("is-open");
   mobileFabToggle.setAttribute("aria-expanded", "false");
   mobileFabToggle.setAttribute("aria-label", "Open stop actions");
   mobileFab.classList.remove("is-open");
+  mobileFabHideTimer = window.setTimeout(() => {
+    mobileFabMenu.hidden = true;
+  }, 180);
 }
 
 function toggleEditMode() {
@@ -315,10 +315,16 @@ editModeButton.addEventListener("click", toggleEditMode);
 mobileEditModeButton.addEventListener("click", toggleEditMode);
 mobileFabToggle.addEventListener("click", () => {
   const isOpen = mobileFabToggle.getAttribute("aria-expanded") === "true";
-  mobileFabMenu.hidden = isOpen;
-  mobileFabToggle.setAttribute("aria-expanded", String(!isOpen));
-  mobileFabToggle.setAttribute("aria-label", isOpen ? "Open stop actions" : "Close stop actions");
-  mobileFab.classList.toggle("is-open", !isOpen);
+  if (isOpen) {
+    closeMobileFab();
+  } else {
+    window.clearTimeout(mobileFabHideTimer);
+    mobileFabMenu.hidden = false;
+    requestAnimationFrame(() => mobileFabMenu.classList.add("is-open"));
+    mobileFabToggle.setAttribute("aria-expanded", "true");
+    mobileFabToggle.setAttribute("aria-label", "Close stop actions");
+    mobileFab.classList.add("is-open");
+  }
 });
 
 document.addEventListener("click", (event) => {

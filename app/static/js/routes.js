@@ -1,6 +1,14 @@
 const form = document.getElementById("route-form");
 const modal = document.getElementById("route-modal");
 const openAddButton = document.getElementById("open-add-route");
+const mobileAddButton = document.getElementById("mobile-add-route");
+const editModeButton = document.getElementById("toggle-edit-mode");
+const mobileEditModeButton = document.getElementById("mobile-toggle-edit-mode");
+const actionsCol = document.getElementById("route-actions-col");
+const actionsHeader = document.getElementById("route-actions-header");
+const mobileFab = document.getElementById("routes-mobile-fab");
+const mobileFabToggle = document.getElementById("routes-mobile-fab-toggle");
+const mobileFabMenu = document.getElementById("routes-mobile-fab-menu");
 const closeModalButton = document.getElementById("modal-close-button");
 const idField = document.getElementById("route-id");
 const nameField = document.getElementById("route-name");
@@ -14,8 +22,8 @@ const formTitle = document.getElementById("form-title");
 const saveButton = document.getElementById("save-button");
 const cancelButton = document.getElementById("cancel-button");
 const tableBody = document.getElementById("routes-body");
-const emptyNote = document.getElementById("empty-note");
 const routesSearch = document.getElementById("routes-search");
+const routesCount = document.getElementById("routes-count");
 const legPicker = document.getElementById("route-leg-picker");
 const selectedLegsList = document.getElementById("selected-legs");
 const compositionNote = document.getElementById("composition-note");
@@ -25,11 +33,22 @@ let allStops = [];
 let selectedStopIds = [];
 let allRoutes = [];
 let selectedLegIds = [];
+let editMode = false;
 
-function makeCell(text) {
+function makeCell(text, label, className = "") {
   const cell = document.createElement("td");
-  cell.textContent = text;
-  cell.className = "align-top";
+  cell.className = `align-middle ${className}`.trim();
+  cell.dataset.label = label;
+
+  if (className.includes("stop-id-cell")) {
+    const badge = document.createElement("span");
+    badge.className = "stop-id-badge";
+    badge.textContent = text;
+    cell.appendChild(badge);
+  } else {
+    cell.textContent = text;
+  }
+
   return cell;
 }
 
@@ -168,18 +187,12 @@ function resetForm() {
 }
 
 function openModal() {
-  modal.classList.remove("hidden");
-  modal.classList.add("flex");
-  modal.setAttribute("aria-hidden", "false");
-  document.body.classList.add("overflow-hidden");
+  window.setDialogOpen(modal, true);
   window.requestAnimationFrame(() => nameField.focus());
 }
 
 function closeModal() {
-  modal.classList.add("hidden");
-  modal.classList.remove("flex");
-  modal.setAttribute("aria-hidden", "true");
-  document.body.classList.remove("overflow-hidden");
+  window.setDialogOpen(modal, false);
 }
 
 function closeAndReset() {
@@ -207,35 +220,85 @@ function renderRoutes() {
       .some((value) => String(value).toLocaleLowerCase().includes(query))
   );
   tableBody.replaceChildren();
-  emptyNote.hidden = allRoutes.length > 0;
+
+  if (routesCount) {
+    if (allRoutes.length === 0) {
+      routesCount.textContent = "0 routes in the directory";
+    } else if (query) {
+      routesCount.textContent = `Showing ${routes.length} of ${allRoutes.length} routes`;
+    } else {
+      routesCount.textContent = `${allRoutes.length} ${allRoutes.length === 1 ? "route" : "routes"} in the directory`;
+    }
+  }
+
+  if (routes.length === 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = editMode ? 4 : 3;
+    cell.className = "directory-empty text-center text-sm text-ink-muted";
+    cell.dataset.label = allRoutes.length === 0 ? "Empty directory" : "Search result";
+    cell.textContent = allRoutes.length === 0
+      ? "No routes yet. Create one to get started."
+      : `No routes match “${routesSearch.value.trim()}”. Try another route or stop name.`;
+    row.appendChild(cell);
+    tableBody.appendChild(row);
+    return;
+  }
 
   for (const route of routes) {
     const row = document.createElement("tr");
-    row.appendChild(makeCell(route.id));
+    row.appendChild(makeCell(route.id, "No.", "stop-id-cell"));
 
-    const nameCell = makeCell(route.name);
+    const nameCell = makeCell("", "Route", "font-medium text-ink");
+    const nameTitle = document.createElement("div");
+    nameTitle.className = "font-semibold text-ink";
+    nameTitle.textContent = route.name;
+    nameCell.appendChild(nameTitle);
     if (route.description) {
       const description = document.createElement("div");
-      description.className = "text-sm text-slate-600";
+      description.className = "mt-0.5 text-sm font-normal text-ink-muted";
       description.textContent = route.description;
       nameCell.appendChild(description);
     }
     row.appendChild(nameCell);
 
-    const stopsCell = makeCell(route.stops.map((stop) => stop.name).join(" -> "));
+    const stopsCell = makeCell("", "Stops in order");
+    const stopsText = document.createElement("div");
+    stopsText.className = "text-sm leading-relaxed text-ink";
+    stopsText.textContent = route.stops.map((stop) => stop.name).join(" → ");
+    stopsCell.appendChild(stopsText);
     if (route.unconnected_pairs.length > 0) {
       const warning = document.createElement("div");
-      warning.className = "mt-1 rounded-md bg-gold-muted px-2 py-1 text-sm text-maroon-dark";
+      warning.className = "mt-1.5 rounded-md bg-gold-muted px-2.5 py-1 text-xs font-medium text-maroon-dark";
       warning.textContent = "No connection yet: " + route.unconnected_pairs.join("; ");
       stopsCell.appendChild(warning);
     }
     row.appendChild(stopsCell);
 
-    const actions = document.createElement("td");
-    actions.className = "table-actions align-top whitespace-nowrap";
-    actions.appendChild(makeButton("Edit", "btn-secondary mr-2", () => startEdit(route)));
-    actions.appendChild(makeButton("Delete", "btn-danger", () => deleteRoute(route)));
-    row.appendChild(actions);
+    if (editMode) {
+      const actions = document.createElement("td");
+      actions.className = "table-actions align-middle text-right whitespace-nowrap";
+      actions.dataset.label = "Actions";
+
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.className = "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-maroon/20 bg-white px-2 text-sm font-medium text-maroon transition hover:border-maroon hover:bg-maroon hover:text-white focus:outline-none focus:ring-2 focus:ring-maroon/30";
+      editButton.setAttribute("aria-label", `Edit ${route.name}`);
+      editButton.title = "Edit route";
+      editButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg><span>Edit</span>';
+      editButton.addEventListener("click", () => startEdit(route));
+      actions.appendChild(editButton);
+
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "ml-2 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 bg-white text-red-700 transition hover:border-red-700 hover:bg-red-700 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-200";
+      deleteButton.setAttribute("aria-label", `Delete ${route.name}`);
+      deleteButton.title = "Delete route";
+      deleteButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>';
+      deleteButton.addEventListener("click", () => deleteRoute(route));
+      actions.appendChild(deleteButton);
+      row.appendChild(actions);
+    }
 
     tableBody.appendChild(row);
   }
@@ -263,7 +326,7 @@ async function loadRoutes() {
 }
 
 async function deleteRoute(route) {
-  if (!confirm('Delete the route "' + route.name + '"?')) {
+  if (!await window.confirmAction('Delete the route "' + route.name + '"?')) {
     return;
   }
   const result = await apiRequest("/api/routes/" + route.id, "DELETE");
@@ -298,6 +361,68 @@ openAddButton.addEventListener("click", () => {
   openModal();
 });
 
+mobileAddButton.addEventListener("click", () => {
+  closeMobileFab();
+  resetForm();
+  openModal();
+});
+
+function setEditMode(enabled) {
+  editMode = enabled;
+  actionsCol.hidden = !editMode;
+  actionsHeader.hidden = !editMode;
+  editModeButton.classList.toggle("text-maroon", editMode);
+  editModeButton.classList.toggle("text-white", false);
+  const editIcons = editModeButton.querySelectorAll("svg");
+  editIcons[0].classList.toggle("hidden", editMode);
+  editIcons[1].classList.toggle("hidden", !editMode);
+  editModeButton.querySelector("span").textContent = editMode ? "Close" : "Edit";
+  editModeButton.setAttribute("aria-pressed", String(editMode));
+  editModeButton.setAttribute("aria-label", editMode ? "Finish editing routes" : "Edit routes");
+  editModeButton.title = editMode ? "Finish editing routes" : "Edit routes";
+  mobileEditModeButton.setAttribute("aria-pressed", String(editMode));
+  mobileEditModeButton.querySelector("span:first-child").textContent = editMode ? "Done editing" : "Edit routes";
+  loadRoutes();
+}
+
+let mobileFabHideTimer;
+
+function closeMobileFab() {
+  window.clearTimeout(mobileFabHideTimer);
+  mobileFabMenu.classList.remove("is-open");
+  mobileFabToggle.setAttribute("aria-expanded", "false");
+  mobileFabToggle.setAttribute("aria-label", "Open route actions");
+  mobileFab.classList.remove("is-open");
+  mobileFabHideTimer = window.setTimeout(() => {
+    mobileFabMenu.hidden = true;
+  }, 180);
+}
+
+function toggleEditMode() {
+  setEditMode(!editMode);
+  closeMobileFab();
+}
+
+editModeButton.addEventListener("click", toggleEditMode);
+mobileEditModeButton.addEventListener("click", toggleEditMode);
+mobileFabToggle.addEventListener("click", () => {
+  const isOpen = mobileFabToggle.getAttribute("aria-expanded") === "true";
+  if (isOpen) {
+    closeMobileFab();
+  } else {
+    window.clearTimeout(mobileFabHideTimer);
+    mobileFabMenu.hidden = false;
+    requestAnimationFrame(() => mobileFabMenu.classList.add("is-open"));
+    mobileFabToggle.setAttribute("aria-expanded", "true");
+    mobileFabToggle.setAttribute("aria-label", "Close route actions");
+    mobileFab.classList.add("is-open");
+  }
+});
+
+document.addEventListener("click", (event) => {
+  if (!mobileFab.contains(event.target)) closeMobileFab();
+});
+
 closeModalButton.addEventListener("click", closeAndReset);
 cancelButton.addEventListener("click", closeAndReset);
 modal.addEventListener("click", (event) => {
@@ -307,6 +432,7 @@ modal.addEventListener("click", (event) => {
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     if (!modal.classList.contains("hidden")) closeAndReset();
+    closeMobileFab();
   }
 });
 
