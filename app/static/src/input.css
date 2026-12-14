@@ -163,9 +163,10 @@
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    overflow-x: hidden;
+    overflow-x: auto;
     border: 1px solid var(--color-border-light);
     border-radius: 0.625rem;
+    background: white;
   }
 
   .data-table {
@@ -174,13 +175,25 @@
     text-align: left;
   }
 
+  .data-table thead tr {
+    height: 3rem;
+  }
+
+  .data-table thead th {
+    border-bottom: 1px solid var(--color-border-light);
+    background: var(--color-elevated-light);
+  }
+
 .data-table tbody tr {
   height: 60px;
 }
 
-  .data-table thead {
-    background: var(--color-elevated-light);
-    color: var(--color-ink);
+  .data-table tbody tr {
+    height: 4rem;
+  }
+
+  .data-table tbody tr:hover {
+    background: #FDFBF8;
   }
 
   .data-table th,
@@ -202,23 +215,75 @@
     border-bottom: 0;
   }
 
-  .data-table tbody tr:hover {
-    background: #FCFAF7;
+  .stop-name-cell {
+    color: var(--color-ink);
+    font-weight: 750;
   }
 
-  .table-actions {
-    white-space: nowrap;
+  .stop-description-cell {
+    color: var(--color-ink-muted);
   }
 
-  .table-actions > button + button {
-    margin-left: 0.5rem;
+  .stop-id-badge,
+  .connection-badge {
+    display: inline-flex;
+    min-height: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 750;
   }
 
-  .table-actions .btn-secondary,
-  .table-actions .btn-danger {
-    min-height: 2rem;
-    padding: 0.35rem 0.65rem;
-    font-size: 0.8rem;
+  .stop-id-badge {
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink-muted);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .connection-badge {
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .directory-toolbar {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .directory-search {
+    position: relative;
+    width: min(20rem, 100%);
+  }
+
+  .directory-search svg {
+    position: absolute;
+    top: 50%;
+    left: 0.875rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--color-ink-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .directory-search input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding-left: 2.75rem;
+  }
+
+  .directory-empty {
+    height: 9rem;
+    padding: 2rem !important;
   }
 
   .notice-error {
@@ -455,7 +520,75 @@ body[data-page="/fare"] main {
     text-align: left;
   }
 
-  body[data-page="/stops"] #stops-table tbody tr:last-child td:last-child {
+  body[data-page="/stops"] #stops-table tbody tr:last-child td {
     border-bottom: 0;
   }
+
+  body[data-page="/stops"] .directory-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  body[data-page="/stops"] .directory-search {
+    width: 100%;
+  }
+
+  body[data-page="/stops"] .table-shell {
+    border: 0;
+    background: transparent;
+  }
+
+  body[data-page="/stops"] #stops-table tbody td.directory-empty::before {
+    display: none;
+  }
+
+  body[data-page="/stops"] #stops-table tbody tr:has(td.directory-empty) {
+    display: block;
+    border: 0;
+    background: transparent;
+  }
+
+  .directory-panel {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .directory-table-shell {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .directory-table-shell .data-table th,
+  .directory-table-shell .data-table td {
+    border-right: 0;
+  }
 }
+
+body[data-page="/stops"] #stops-table tbody tr {
+    border: 0;
+    border-bottom: 1px solid var(--color-border-light);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  body[data-page="/stops"] #stops-table tbody td {
+    border-bottom: 0;
+  }
+
+  body[data-page="/stops"] #stops-table tbody .stop-id-cell::before {
+    display: inline;
+    margin: 0 0.35rem 0 0;
+  }
+
+  body[data-page="/stops"] #stops-table tbody .stop-id-cell .stop-id-badge {
+    display: inline;
+    min-height: 0;
+  }

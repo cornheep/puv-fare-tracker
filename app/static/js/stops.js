@@ -11,18 +11,26 @@ const formTitle = document.getElementById("form-title");
 const saveButton = document.getElementById("save-button");
 const cancelButton = document.getElementById("cancel-button");
 const tableBody = document.getElementById("stops-body");
-const emptyNote = document.getElementById("empty-note");
 const actionsCol = document.getElementById("stop-actions-col");
 const actionsHeader = document.getElementById("stop-actions-header");
 const searchField = document.getElementById("stops-search");
+const stopsCount = document.getElementById("stops-count");
 let allStops = [];
 let editMode = false;
 
 function makeCell(text, label, className = "") {
   const cell = document.createElement("td");
-  cell.textContent = text;
-  cell.className = `align-top ${className}`.trim();
+  cell.className = `align-middle ${className}`.trim();
   cell.dataset.label = label;
+
+  if (className.includes("stop-id-cell") || className.includes("stop-connections-cell")) {
+    const badge = document.createElement("span");
+    badge.className = className.includes("stop-id-cell") ? "stop-id-badge" : "connection-badge";
+    badge.textContent = text;
+    cell.appendChild(badge);
+  } else {
+    cell.textContent = text;
+  }
 
   return cell;
 }
@@ -82,11 +90,32 @@ function renderStops() {
     )
   );
   tableBody.replaceChildren();
-  emptyNote.hidden = allStops.length > 0;
+
+  if (stopsCount) {
+    if (allStops.length === 0) {
+      stopsCount.textContent = "0 stops in the directory";
+    } else if (query) {
+      stopsCount.textContent = `Showing ${stops.length} of ${allStops.length} stops`;
+    } else {
+      stopsCount.textContent = `${allStops.length} ${allStops.length === 1 ? "stop" : "stops"} in the directory`;
+    }
+  }
+
+  if (stops.length === 0 && allStops.length > 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = editMode ? 5 : 4;
+    cell.className = "directory-empty text-center text-sm text-ink-muted";
+    cell.dataset.label = "Search result";
+    cell.textContent = `No stops match “${searchField.value.trim()}”. Try another name or ID.`;
+    row.appendChild(cell);
+    tableBody.appendChild(row);
+    return;
+  }
 
   for (const stop of stops) {
     const row = document.createElement("tr");
-    row.appendChild(makeCell(stop.id, "ID", "stop-id-cell"));
+    row.appendChild(makeCell(stop.id, "No.", "stop-id-cell"));
     row.appendChild(makeCell(stop.name, "Name", "stop-name-cell"));
     row.appendChild(makeCell(stop.description || "—", "Description", "stop-description-cell"));
     row.appendChild(makeCell(stop.connection_count, "Connections", "stop-connections-cell"));
