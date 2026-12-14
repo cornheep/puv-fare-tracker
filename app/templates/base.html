@@ -104,7 +104,7 @@
     aria-labelledby="welcome-title"
     aria-describedby="welcome-description"
     aria-hidden="true">
-    <div class="dialog-panel w-full max-w-lg rounded-2xl border border-border-light bg-surface-light p-6 text-ink shadow-2xl sm:p-8">
+    <div class="dialog-panel max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-border-light bg-surface-light p-5 text-ink shadow-2xl sm:p-8">
 
       <section id="welcome-notice">
         <p class="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-maroon">DSA PROJECT 101</p>
@@ -119,13 +119,55 @@
         <p class="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-maroon">Quick guide</p>
         <h2 id="summary-title" class="mb-4 text-2xl font-bold tracking-tight sm:text-3xl">What you can do</h2>
         <p id="summary-description" class="mb-5 border-l-4 border-gold pl-4 leading-relaxed text-ink-muted">Manage public-utility-vehicle stops, connect them with distances, build routes, and estimate sample fares. Fare values are illustrative and are not official rates.</p>
-        <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-border-light p-3 text-sm text-ink-muted">
+        <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-border-light bg-white p-3 text-sm text-ink-muted">
           <input id="welcome-skip" type="checkbox" class="mt-0.5 h-4 w-4 accent-maroon">
           <span>Don’t show this welcome message again on this device</span>
         </label>
-        <button id="welcome-continue" type="button" class="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-maroon px-5 py-3 font-semibold text-white transition hover:bg-maroon-dark focus:outline-none focus:ring-2 focus:ring-maroon focus:ring-offset-2 focus:ring-offset-surface-light">
-          Continue to the website
-        </button>
+        <div class="mt-5 flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <button id="welcome-continue" type="button" class="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-border-light bg-white px-5 py-2.5 font-semibold text-ink transition hover:border-maroon hover:text-maroon focus:outline-none focus:ring-2 focus:ring-maroon/30 sm:w-auto">
+            Skip to website
+          </button>
+          <button id="welcome-start-tutorial" type="button" class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-maroon px-5 py-2.5 font-semibold text-white transition hover:bg-maroon-dark focus:outline-none focus:ring-2 focus:ring-maroon focus:ring-offset-2 focus:ring-offset-surface-light sm:w-auto">
+            Start quick tutorial
+          </button>
+        </div>
+      </section>
+
+      <section id="welcome-tutorial" class="hidden" aria-labelledby="tutorial-title">
+        <div class="mb-4 flex items-center justify-between gap-3">
+          <span id="tutorial-step-badge" class="inline-flex items-center rounded-full bg-maroon/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-maroon">Step 1 of 4</span>
+          <button id="tutorial-skip" type="button" class="inline-flex min-h-9 items-center rounded-lg px-2.5 py-1 text-sm font-semibold text-ink-muted transition hover:bg-white hover:text-maroon focus:outline-none focus:ring-2 focus:ring-maroon/30">
+            Skip tutorial
+          </button>
+        </div>
+
+        <div id="tutorial-progress" class="mb-5 grid grid-cols-4 gap-1.5" aria-hidden="true"></div>
+
+        <div class="rounded-xl border border-border-light bg-white p-4 shadow-sm sm:p-5">
+          <div class="mb-3 flex items-center gap-3">
+            <div id="tutorial-icon" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-maroon text-white"></div>
+            <h2 id="tutorial-title" class="text-lg font-bold tracking-tight text-ink sm:text-xl"></h2>
+          </div>
+          <p id="tutorial-description" class="text-sm leading-relaxed text-ink-muted sm:text-base"></p>
+          <div class="mt-3 rounded-lg border-l-4 border-gold bg-surface-light px-3.5 py-2.5 text-xs leading-relaxed text-ink sm:text-sm">
+            <span class="font-bold text-maroon">Tip:</span>
+            <span id="tutorial-tip"></span>
+          </div>
+        </div>
+
+        <label class="mt-4 flex cursor-pointer items-start gap-3 rounded-lg border border-border-light bg-white p-3 text-sm text-ink-muted">
+          <input id="tutorial-dont-show" type="checkbox" class="mt-0.5 h-4 w-4 accent-maroon">
+          <span>Don’t show this tutorial again on this device</span>
+        </label>
+
+        <div class="mt-5 flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <button id="tutorial-prev" type="button" class="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-border-light bg-white px-5 py-2.5 font-semibold text-ink transition hover:border-maroon hover:text-maroon disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-maroon/30 sm:w-auto">
+            Back
+          </button>
+          <button id="tutorial-next" type="button" class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-maroon px-5 py-2.5 font-semibold text-white transition hover:bg-maroon-dark focus:outline-none focus:ring-2 focus:ring-maroon focus:ring-offset-2 focus:ring-offset-surface-light sm:w-auto">
+            Next step
+          </button>
+        </div>
       </section>
     </div>
   </div>

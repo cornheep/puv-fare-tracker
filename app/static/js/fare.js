@@ -158,7 +158,21 @@ form.addEventListener("submit", async (event) => {
 window.addEventListener("history:applied", async (event) => {
   if (event.detail.affected.includes("fare")) {
     setResultVisible(false);
-    await loadOptions();
+    await document.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+    event.preventDefault();
+    form.requestSubmit();
+  }
+});
+
+loadOptions();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+    event.preventDefault();
+    form.requestSubmit();
   }
 });
 
