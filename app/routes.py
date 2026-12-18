@@ -1,4 +1,5 @@
 import math
+import re
 import sqlite3
 
 from flask import Blueprint, jsonify, render_template, request
@@ -11,6 +12,7 @@ pages = Blueprint("pages", __name__)
 
 stops_by_id = {}
 routes_by_id = {}
+connection_sources = {}
 graph = Graph()
 undo_stack = Stack()
 redo_stack = Stack()
@@ -105,6 +107,7 @@ def allowed_puv_types(route):
 def load_structures(clear_history=True):
     stops_by_id.clear()
     routes_by_id.clear()
+    connection_sources.clear()
     graph.clear()
     if clear_history:
         undo_stack.clear()
@@ -116,8 +119,11 @@ def load_structures(clear_history=True):
             stops_by_id[row["id"]] = dict(row)
             graph.add_vertex(row["id"])
 
-        for row in conn.execute("SELECT stop_a_id, stop_b_id, distance_km FROM connections"):
+        for row in conn.execute(
+            "SELECT stop_a_id, stop_b_id, distance_km, distance_source FROM connections"
+        ):
             graph.add_edge(row["stop_a_id"], row["stop_b_id"], row["distance_km"])
+            connection_sources[(row["stop_a_id"], row["stop_b_id"])] = row["distance_source"]
 
         for row in conn.execute("SELECT id, name, description, puv_types FROM routes ORDER BY id"):
             routes_by_id[row["id"]] = {**dict(row), "stops": LinkedList()}
@@ -208,6 +214,87 @@ def read_distance(payload):
     return distance
 
 
+def coordinates_from_description(description):
+    match = re.search(r"coordinates ([0-9]+\.[0-9]+), ([0-9]+\.[0-9]+)", description)
+    if match is None:
+        return None
+    return float(match.group(1)), float(match.group(2))
+
+
+def estimated_distance_between_stops(first_stop, second_stop):
+    first_coordinates = coordinates_from_description(first_stop["description"])
+    second_coordinates = coordinates_from_description(second_stop["description"])
+    if first_coordinates is None or second_coordinates is None:
+        return None
+
+    earth_radius_km = 6371.0
+    first_latitude, first_longitude = map(math.radians, first_coordinates)
+    second_latitude, second_longitude = map(math.radians, second_coordinates)
+    latitude_delta = second_latitude - first_latitude
+    longitude_delta = second_longitude - first_longitude
+    haversine = (
+        math.sin(latitude_delta / 2) ** 2
+        + math.cos(first_latitude)
+        * math.cos(second_latitude)
+        * math.sin(longitude_delta / 2) ** 2
+    )
+    straight_line_km = 2 * earth_radius_km * math.asin(math.sqrt(haversine))
+    return round(straight_line_km * 1.25, 2)
+
+
+def preview_route_connections(stop_ids):
+    existing = []
+    estimates = []
+    unresolved = []
+    for stop_a_id, stop_b_id in zip(stop_ids, stop_ids[1:]):
+        first_stop = stops_by_id[stop_a_id]
+        second_stop = stops_by_id[stop_b_id]
+        pair = {
+            "stop_a_id": stop_a_id,
+            "stop_b_id": stop_b_id,
+            "stop_a_name": first_stop["name"],
+            "stop_b_name": second_stop["name"],
+        }
+        distance = graph.get_distance(stop_a_id, stop_b_id)
+        if distance is not None:
+            existing.append({**pair, "distance_km": distance})
+            continue
+
+        estimate = estimated_distance_between_stops(first_stop, second_stop)
+        if estimate is None or estimate <= 0:
+            unresolved.append(pair)
+        else:
+            estimates.append({**pair, "distance_km": estimate})
+    return {"existing_connections": existing, "estimates": estimates, "unresolved": unresolved}
+
+
+def add_estimated_connections(conn, stop_ids):
+    added = []
+    for estimate in preview_route_connections(stop_ids)["estimates"]:
+        stop_a_id, stop_b_id = normalize_connection_ids(
+            estimate["stop_a_id"], estimate["stop_b_id"]
+        )
+        existing = conn.execute(
+            "SELECT id FROM connections WHERE stop_a_id = ? AND stop_b_id = ?",
+            (stop_a_id, stop_b_id),
+        ).fetchone()
+        if existing:
+            continue
+        cursor = conn.execute(
+            "INSERT INTO connections "
+            "(stop_a_id, stop_b_id, distance_km, distance_source) VALUES (?, ?, ?, 'estimated')",
+            (stop_a_id, stop_b_id, estimate["distance_km"]),
+        )
+        added.append({
+            "id": cursor.lastrowid,
+            "stop_a_id": stop_a_id,
+            "stop_b_id": stop_b_id,
+            "distance_km": estimate["distance_km"],
+            "distance_source": "estimated",
+        })
+    return added
+
+
 def read_route_fields():
     payload = get_json_object()
 
@@ -270,6 +357,13 @@ def find_unconnected_pairs(route):
 
 def route_view(route):
     stop_ids = route["stops"].to_list()
+    estimated_pairs = []
+    for stop_a_id, stop_b_id in zip(stop_ids, stop_ids[1:]):
+        normalized_pair = normalize_connection_ids(stop_a_id, stop_b_id)
+        if connection_sources.get(normalized_pair) == "estimated":
+            estimated_pairs.append(
+                f'{stops_by_id[stop_a_id]["name"]} - {stops_by_id[stop_b_id]["name"]}'
+            )
     return {
         "id": route["id"],
         "name": route["name"],
@@ -278,6 +372,7 @@ def route_view(route):
         "stop_ids": stop_ids,
         "stops": [{"id": stop_id, "name": stops_by_id[stop_id]["name"]} for stop_id in stop_ids],
         "unconnected_pairs": find_unconnected_pairs(route),
+        "estimated_pairs": estimated_pairs,
         "allowed_vehicle_types": allowed_puv_types(route),
     }
 
@@ -287,6 +382,7 @@ def route_snapshot(route):
         "id": route["id"],
         "name": route["name"],
         "description": route["description"],
+        "puv_types": route.get("puv_types", ""),
         "stop_ids": route["stops"].to_list(),
     }
 
@@ -303,7 +399,8 @@ def fetch_connection(connection_id):
     conn = get_connection()
     try:
         row = conn.execute(
-            "SELECT id, stop_a_id, stop_b_id, distance_km FROM connections WHERE id = ?",
+            "SELECT id, stop_a_id, stop_b_id, distance_km, distance_source "
+            "FROM connections WHERE id = ?",
             (connection_id,),
         ).fetchone()
     finally:
@@ -452,7 +549,7 @@ def delete_stop(stop_id):
     try:
         with conn:
             rows = conn.execute(
-                "SELECT id, stop_a_id, stop_b_id, distance_km FROM connections "
+                "SELECT id, stop_a_id, stop_b_id, distance_km, distance_source FROM connections "
                 "WHERE stop_a_id = ? OR stop_b_id = ?",
                 (stop_id, stop_id),
             ).fetchall()
@@ -478,7 +575,8 @@ def list_connections():
     conn = get_connection()
     try:
         rows = conn.execute(
-            "SELECT id, stop_a_id, stop_b_id, distance_km FROM connections ORDER BY id"
+            "SELECT id, stop_a_id, stop_b_id, distance_km, distance_source "
+            "FROM connections ORDER BY id"
         ).fetchall()
     finally:
         conn.close()
@@ -514,8 +612,10 @@ def add_connection():
         "stop_a_id": stop_a_id,
         "stop_b_id": stop_b_id,
         "distance_km": distance_km,
+        "distance_source": "manual",
     }
     graph.add_edge(stop_a_id, stop_b_id, distance_km)
+    connection_sources[(stop_a_id, stop_b_id)] = "manual"
     record_mutation("connection", None, dict(connection), f"Added connection #{connection_id}")
     return success(connection_view(connection), "Connection added.", 201)
 
@@ -535,7 +635,7 @@ def edit_connection(connection_id):
     try:
         with conn:
             conn.execute(
-                "UPDATE connections SET distance_km = ? WHERE id = ?",
+                "UPDATE connections SET distance_km = ?, distance_source = 'manual' WHERE id = ?",
                 (distance_km, connection_id),
             )
     finally:
@@ -543,7 +643,11 @@ def edit_connection(connection_id):
 
     before = dict(connection)
     connection["distance_km"] = distance_km
+    connection["distance_source"] = "manual"
     graph.add_edge(connection["stop_a_id"], connection["stop_b_id"], distance_km)
+    connection_sources[
+        normalize_connection_ids(connection["stop_a_id"], connection["stop_b_id"])
+    ] = "manual"
     record_mutation("connection", before, dict(connection), f"Edited connection #{connection_id}")
     return success(connection_view(connection), "Distance updated.")
 
@@ -562,6 +666,9 @@ def delete_connection(connection_id):
         conn.close()
 
     graph.remove_edge(connection["stop_a_id"], connection["stop_b_id"])
+    connection_sources.pop(
+        normalize_connection_ids(connection["stop_a_id"], connection["stop_b_id"]), None
+    )
     record_mutation("connection", dict(connection), None, f"Deleted connection #{connection_id}")
     return success(message="Connection deleted.")
 
@@ -578,6 +685,8 @@ def create_route():
     except ValueError as problem:
         return error(str(problem), 400)
 
+    auto_connect = request.get_json(silent=True).get("auto_connect") is True
+    added_connections = []
     conn = get_connection()
     try:
         with conn:
@@ -586,6 +695,8 @@ def create_route():
             )
             route_id = cursor.lastrowid
             save_route_stops(conn, route_id, stop_ids)
+            if auto_connect:
+                added_connections = add_estimated_connections(conn, stop_ids)
     except sqlite3.IntegrityError:
         return error("A route with that name already exists.", 409)
     finally:
@@ -595,10 +706,22 @@ def create_route():
         "id": route_id,
         "name": name,
         "description": description,
+        "puv_types": puv_types_text,
         "stops": LinkedList.from_list(stop_ids),
     }
     routes_by_id[route_id] = route
-    record_mutation("route", None, route_snapshot(route), f'Created route "{name}"')
+    for connection in added_connections:
+        graph.add_edge(connection["stop_a_id"], connection["stop_b_id"], connection["distance_km"])
+        connection_sources[(connection["stop_a_id"], connection["stop_b_id"])] = "estimated"
+    if added_connections:
+        record_mutation(
+            "route_connections",
+            {"route": None, "connections": []},
+            {"route": route_snapshot(route), "connections": added_connections},
+            f'Created route "{name}" with estimated connections',
+        )
+    else:
+        record_mutation("route", None, route_snapshot(route), f'Created route "{name}"')
     return success(route_view(route), "Route created.", 201)
 
 
@@ -613,6 +736,9 @@ def edit_route(route_id):
     except ValueError as problem:
         return error(str(problem), 400)
 
+    auto_connect = request.get_json(silent=True).get("auto_connect") is True
+    before = route_snapshot(route)
+    added_connections = []
     conn = get_connection()
     try:
         with conn:
@@ -621,17 +747,29 @@ def edit_route(route_id):
                 (name, description, puv_types_text, route_id),
             )
             save_route_stops(conn, route_id, stop_ids)
+            if auto_connect:
+                added_connections = add_estimated_connections(conn, stop_ids)
     except sqlite3.IntegrityError:
         return error("A route with that name already exists.", 409)
     finally:
         conn.close()
 
-    before = route_snapshot(route)
     route["name"] = name
     route["description"] = description
     route["stops"] = LinkedList.from_list(stop_ids)
     route["puv_types"] = puv_types_text
-    record_mutation("route", before, route_snapshot(route), f'Edited route "{name}"')
+    for connection in added_connections:
+        graph.add_edge(connection["stop_a_id"], connection["stop_b_id"], connection["distance_km"])
+        connection_sources[(connection["stop_a_id"], connection["stop_b_id"])] = "estimated"
+    if added_connections:
+        record_mutation(
+            "route_connections",
+            {"route": before, "connections": []},
+            {"route": route_snapshot(route), "connections": added_connections},
+            f'Edited route "{name}" with estimated connections',
+        )
+    else:
+        record_mutation("route", before, route_snapshot(route), f'Edited route "{name}"')
     return success(route_view(route), "Route updated.")
 
 
@@ -661,7 +799,7 @@ def record_mutation(entity, before, after, label):
 def affected_pages(entity):
     if entity == "stop":
         return ["stops", "connections", "routes", "fare"]
-    if entity == "connection":
+    if entity in {"connection", "route_connections"}:
         return ["connections", "routes", "fare"]
     return ["routes", "fare"]
 
@@ -684,22 +822,35 @@ def apply_snapshot(conn, entity, snapshot, record_id):
                 (record_id, stop["name"], stop["description"]),
             )
             conn.executemany(
-                "INSERT INTO connections (id, stop_a_id, stop_b_id, distance_km) VALUES (?, ?, ?, ?)",
-                [(item["id"], item["stop_a_id"], item["stop_b_id"], item["distance_km"])
-                 for item in snapshot["connections"]],
+                "INSERT INTO connections "
+                "(id, stop_a_id, stop_b_id, distance_km, distance_source) VALUES (?, ?, ?, ?, ?)",
+                [
+                    (
+                        item["id"],
+                        item["stop_a_id"],
+                        item["stop_b_id"],
+                        item["distance_km"],
+                        item.get("distance_source", "manual"),
+                    )
+                    for item in snapshot["connections"]
+                ],
             )
     elif entity == "connection":
         if snapshot is None:
             conn.execute("DELETE FROM connections WHERE id = ?", (record_id,))
         elif fetch_connection(record_id):
             conn.execute(
-                "UPDATE connections SET stop_a_id = ?, stop_b_id = ?, distance_km = ? WHERE id = ?",
-                (snapshot["stop_a_id"], snapshot["stop_b_id"], snapshot["distance_km"], record_id),
+                "UPDATE connections SET stop_a_id = ?, stop_b_id = ?, distance_km = ?, "
+                "distance_source = ? WHERE id = ?",
+                (snapshot["stop_a_id"], snapshot["stop_b_id"], snapshot["distance_km"],
+                 snapshot.get("distance_source", "manual"), record_id),
             )
         else:
             conn.execute(
-                "INSERT INTO connections (id, stop_a_id, stop_b_id, distance_km) VALUES (?, ?, ?, ?)",
-                (record_id, snapshot["stop_a_id"], snapshot["stop_b_id"], snapshot["distance_km"]),
+                "INSERT INTO connections "
+                "(id, stop_a_id, stop_b_id, distance_km, distance_source) VALUES (?, ?, ?, ?, ?)",
+                (record_id, snapshot["stop_a_id"], snapshot["stop_b_id"], snapshot["distance_km"],
+                 snapshot.get("distance_source", "manual")),
             )
     elif entity == "route":
         if snapshot is None:
@@ -708,8 +859,9 @@ def apply_snapshot(conn, entity, snapshot, record_id):
             current = routes_by_id.get(record_id)
             if current:
                 conn.execute(
-                    "UPDATE routes SET name = ?, description = ? WHERE id = ?",
-                    (snapshot["name"], snapshot["description"], record_id),
+                    "UPDATE routes SET name = ?, description = ?, puv_types = ? WHERE id = ?",
+                    (snapshot["name"], snapshot["description"],
+                     snapshot.get("puv_types", ""), record_id),
                 )
             else:
                 conn.execute(
@@ -721,6 +873,42 @@ def apply_snapshot(conn, entity, snapshot, record_id):
         raise ValueError(f"Unsupported history entity: {entity}")
 
 
+def apply_route_connections_snapshot(conn, action, snapshot_key):
+    other_key = "after" if snapshot_key == "before" else "before"
+    target = action[snapshot_key]
+    other = action[other_key]
+    target_route = target["route"]
+    other_route = other["route"]
+    route_id = (target_route or other_route)["id"]
+
+    if target_route is None:
+        conn.execute("DELETE FROM routes WHERE id = ?", (route_id,))
+    else:
+        conn.execute(
+            "INSERT INTO routes (id, name, description, puv_types) VALUES (?, ?, ?, ?) "
+            "ON CONFLICT(id) DO UPDATE SET name = excluded.name, "
+            "description = excluded.description, puv_types = excluded.puv_types",
+            (route_id, target_route["name"], target_route["description"],
+             target_route.get("puv_types", "")),
+        )
+        save_route_stops(conn, route_id, target_route["stop_ids"])
+
+    target_connections = {item["id"]: item for item in target["connections"]}
+    other_connections = {item["id"]: item for item in other["connections"]}
+    for connection_id in other_connections.keys() - target_connections.keys():
+        conn.execute("DELETE FROM connections WHERE id = ?", (connection_id,))
+    for connection_id, connection in target_connections.items():
+        conn.execute(
+            "INSERT INTO connections "
+            "(id, stop_a_id, stop_b_id, distance_km, distance_source) VALUES (?, ?, ?, ?, ?) "
+            "ON CONFLICT(id) DO UPDATE SET stop_a_id = excluded.stop_a_id, "
+            "stop_b_id = excluded.stop_b_id, distance_km = excluded.distance_km, "
+            "distance_source = excluded.distance_source",
+            (connection_id, connection["stop_a_id"], connection["stop_b_id"],
+             connection["distance_km"], connection.get("distance_source", "estimated")),
+        )
+
+
 def apply_history(source, destination, operation):
     action = source.peek()
     if action is None:
@@ -730,7 +918,10 @@ def apply_history(source, destination, operation):
     snapshot = action[snapshot_key]
     entity = action["entity"]
     record_id = (snapshot or action["before"] or action["after"])
-    if entity == "stop":
+    if entity == "route_connections":
+        route_data = record_id["route"] or action["after"]["route"] or action["before"]["route"]
+        record_id = route_data["id"]
+    elif entity == "stop":
         record_id = record_id["stop"]["id"]
     else:
         record_id = record_id["id"]
@@ -738,7 +929,10 @@ def apply_history(source, destination, operation):
     conn = get_connection()
     try:
         with conn:
-            apply_snapshot(conn, entity, snapshot, record_id)
+            if entity == "route_connections":
+                apply_route_connections_snapshot(conn, action, snapshot_key)
+            else:
+                apply_snapshot(conn, entity, snapshot, record_id)
     except sqlite3.IntegrityError as problem:
         return error(f"Could not {operation} this action because of a data conflict: {problem}", 409)
     except (sqlite3.Error, ValueError) as problem:
@@ -805,6 +999,65 @@ def compose_routes():
     })
 
 
+@api.route("/routes/estimate-connections", methods=["POST"])
+def estimate_route_connections():
+    try:
+        payload = get_json_object()
+    except ValueError as problem:
+        return error(str(problem), 400)
+    stop_ids = payload.get("stop_ids")
+    if not isinstance(stop_ids, list) or len(stop_ids) < 2:
+        return error("A route needs at least 2 stops.", 400)
+    if len(stop_ids) > MAX_ROUTE_STOPS:
+        return error(f"A route can have at most {MAX_ROUTE_STOPS} stops.", 400)
+    if any(isinstance(stop_id, bool) or not isinstance(stop_id, int) for stop_id in stop_ids):
+        return error("The route contains an invalid stop.", 400)
+    if any(stop_id not in stops_by_id for stop_id in stop_ids):
+        return error("The route contains a stop that does not exist.", 400)
+    if len(set(stop_ids)) != len(stop_ids):
+        return error("A stop can appear only once in a route.", 400)
+    return success(preview_route_connections(stop_ids))
+
+
+@api.route("/routes/find-sequences", methods=["POST"])
+def find_saved_route_sequences():
+    try:
+        payload = get_json_object()
+    except ValueError as problem:
+        return error(str(problem), 400)
+    start_stop_id = payload.get("start_stop_id")
+    end_stop_id = payload.get("end_stop_id")
+    for stop_id, label in ((start_stop_id, "Starting stop"), (end_stop_id, "Ending stop")):
+        if isinstance(stop_id, bool) or not isinstance(stop_id, int):
+            return error(f"{label} is required.", 400)
+        if stop_id not in stops_by_id:
+            return error(f"{label} does not exist.", 400)
+    if start_stop_id == end_stop_id:
+        return error("Choose two different stops.", 400)
+
+    candidates = []
+    for route in routes_by_id.values():
+        stop_ids = route["stops"].to_list()
+        if start_stop_id not in stop_ids or end_stop_id not in stop_ids:
+            continue
+        start_index = stop_ids.index(start_stop_id)
+        end_index = stop_ids.index(end_stop_id)
+        if start_index >= end_index:
+            continue
+        sequence = stop_ids[start_index:end_index + 1]
+        candidates.append({
+            "route_id": route["id"],
+            "route_name": route["name"],
+            "stop_ids": sequence,
+            "stops": [
+                {"id": stop_id, "name": stops_by_id[stop_id]["name"]}
+                for stop_id in sequence
+            ],
+        })
+    candidates.sort(key=lambda candidate: (len(candidate["stop_ids"]), candidate["route_name"].casefold()))
+    return success({"candidates": candidates})
+
+
 @api.route("/fare/categories", methods=["GET"])
 def fare_categories():
     categories = [
@@ -860,6 +1113,9 @@ def calculate_fare():
                     "from": stops_by_id[previous]["name"],
                     "to": stops_by_id[stop_id]["name"],
                     "distance_km": distance,
+                    "distance_source": connection_sources.get(
+                        normalize_connection_ids(previous, stop_id), "manual"
+                    ),
                 }
             )
         previous = stop_id
@@ -885,6 +1141,9 @@ def calculate_fare():
                 "category": passenger_rates["label"],
                 "puv_type": puv_rates["label"],
                 "segments": segments,
+                "has_estimated_segments": any(
+                    segment["distance_source"] == "estimated" for segment in segments
+                ),
                 "total_distance_km": total_distance,
                 "base_fare": puv_rates["minimum_fare"],
                 "maximum_base_fare": puv_rates["maximum_fare"],
@@ -909,6 +1168,9 @@ def calculate_fare():
             "category": passenger_rates["label"],
             "puv_type": puv_rates["label"],
             "segments": segments,
+            "has_estimated_segments": any(
+                segment["distance_source"] == "estimated" for segment in segments
+            ),
             "total_distance_km": total_distance,
             "base_fare": puv_rates["base_fare"],
             "included_distance_km": puv_rates["included_distance_km"],

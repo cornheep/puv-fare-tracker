@@ -296,8 +296,9 @@ def reset_database(database_path, dataset="real"):
             )
             if dataset == "estimate":
                 connection.executemany(
-                    "INSERT INTO connections (stop_a_id, stop_b_id, distance_km) "
-                    "VALUES (?, ?, ?)",
+                    "INSERT INTO connections "
+                    "(stop_a_id, stop_b_id, distance_km, distance_source) "
+                    "VALUES (?, ?, ?, 'estimated')",
                     estimated_connection_rows(),
                 )
                 connection.executemany(
