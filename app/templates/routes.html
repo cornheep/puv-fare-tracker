@@ -16,6 +16,22 @@
       </svg>
       <input id="routes-search" class="field-control text-base" type="search" autocomplete="off" placeholder="Search route or stop name">
     </div>
+    <div class="stops-sort-control">
+      <button id="routes-sort-toggle" class="stops-sort-toggle" type="button" aria-label="Sort routes" title="Sort routes" aria-haspopup="true" aria-expanded="false" aria-controls="routes-sort-menu">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7h16"></path>
+          <path d="M7 12h10"></path>
+          <path d="M10 17h4"></path>
+        </svg>
+      </button>
+      <div id="routes-sort-menu" class="stops-sort-menu" role="group" aria-label="Sort routes" hidden>
+        <p class="stops-sort-heading">Sort by</p>
+        <button type="button" class="stops-sort-option" data-sort="newest" aria-pressed="false">Newest added</button>
+        <button type="button" class="stops-sort-option" data-sort="name" aria-pressed="false">Name, A–Z</button>
+        <button type="button" class="stops-sort-option" data-sort="oldest" aria-pressed="false">Oldest added</button>
+        <button type="button" class="stops-sort-option" data-sort="id" aria-pressed="true">ID, low to high</button>
+      </div>
+    </div>
     <button id="open-add-route" class="btn-primary shrink-0 cursor-pointer rounded-full px-5" type="button">Add route</button>
     <button id="toggle-edit-mode" class="stops-desktop-edit flex h-11 items-center justify-center gap-2 rounded-full border border-maroon/20 bg-white px-4 text-maroon shadow-sm transition hover:border-maroon hover:text-maroon focus:outline-none focus:ring-2 focus:ring-maroon/30" type="button" aria-label="Edit routes" title="Edit routes" aria-pressed="false">
       <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>

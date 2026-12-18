@@ -325,6 +325,14 @@ function renderRoutes() {
     [route.id, route.name, route.description, ...route.stops.map((stop) => stop.name)]
       .some((value) => String(value).toLocaleLowerCase().includes(query))
   );
+  routes.sort((first, second) => {
+    if (routesSortMode === "newest") return Number(second.id) - Number(first.id);
+    if (routesSortMode === "name") {
+      return first.name.localeCompare(second.name, undefined, { sensitivity: "base" });
+    }
+    if (routesSortMode === "oldest") return Number(first.id) - Number(second.id);
+    return Number(first.id) - Number(second.id);
+  });
   tableBody.replaceChildren();
 
   if (routesCount) {
@@ -583,6 +591,7 @@ mobileFabToggle.addEventListener("click", () => {
 
 document.addEventListener("click", (event) => {
   if (!mobileFab.contains(event.target)) closeMobileFab();
+  if (!routesSortToggle.contains(event.target) && !routesSortMenu.contains(event.target)) closeRoutesSortMenu();
 });
 
 closeModalButton.addEventListener("click", closeAndReset);
@@ -596,6 +605,10 @@ document.addEventListener("keydown", (event) => {
     if (resolveEstimateReview) {
       closeEstimateReview(false);
       return;
+    }
+    if (!routesSortMenu.hidden) {
+      closeRoutesSortMenu();
+      routesSortToggle.focus();
     }
     if (!modal.classList.contains("hidden")) closeAndReset();
     closeMobileFab();
@@ -740,6 +753,36 @@ window.addEventListener("history:applied", (event) => {
   if (affected.includes("routes")) {
     loadRoutes();
   }
+});
+
+const routesSortToggle = document.getElementById("routes-sort-toggle");
+const routesSortMenu = document.getElementById("routes-sort-menu");
+const routesSortOptions = [...document.querySelectorAll("#routes-sort-menu .stops-sort-option")];
+let routesSortMode = "id";
+
+function closeRoutesSortMenu() {
+  routesSortMenu.hidden = true;
+  routesSortToggle.setAttribute("aria-expanded", "false");
+}
+
+function setRoutesSortMode(mode) {
+  routesSortMode = mode;
+  routesSortOptions.forEach((option) => {
+    option.setAttribute("aria-pressed", String(option.dataset.sort === routesSortMode));
+  });
+  routesSortToggle.classList.toggle("is-active", routesSortMode !== "id");
+  closeRoutesSortMenu();
+  renderRoutes();
+}
+
+routesSortToggle.addEventListener("click", () => {
+  const isOpen = routesSortToggle.getAttribute("aria-expanded") === "true";
+  routesSortMenu.hidden = isOpen;
+  routesSortToggle.setAttribute("aria-expanded", String(!isOpen));
+});
+
+routesSortOptions.forEach((option) => {
+  option.addEventListener("click", () => setRoutesSortMode(option.dataset.sort));
 });
 
 async function start() {

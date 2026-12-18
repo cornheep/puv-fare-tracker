@@ -20,8 +20,12 @@ const cancelButton = document.getElementById("cancel-button");
 const tableBody = document.getElementById("connections-body");
 const searchField = document.getElementById("connections-search");
 const connectionsCount = document.getElementById("connections-count");
+const sortToggle = document.getElementById("connections-sort-toggle");
+const sortMenu = document.getElementById("connections-sort-menu");
+const sortOptions = [...document.querySelectorAll("#connections-sort-menu .stops-sort-option")];
 let allConnections = [];
 let editMode = false;
+let sortMode = "id";
 
 function makeCell(text, label, className = "") {
   const cell = document.createElement("td");
@@ -99,6 +103,16 @@ function renderConnections() {
     [connection.id, connection.stop_a_name, connection.stop_b_name, connection.distance_km]
       .some((value) => String(value).toLocaleLowerCase().includes(query))
   );
+  connections.sort((first, second) => {
+    if (sortMode === "newest") return Number(second.id) - Number(first.id);
+    if (sortMode === "name") {
+      const firstName = `${first.stop_a_name} ${first.stop_b_name}`;
+      const secondName = `${second.stop_a_name} ${second.stop_b_name}`;
+      return firstName.localeCompare(secondName, undefined, { sensitivity: "base" });
+    }
+    if (sortMode === "oldest") return Number(first.id) - Number(second.id);
+    return Number(first.id) - Number(second.id);
+  });
   tableBody.replaceChildren();
 
   if (connectionsCount) {
@@ -269,6 +283,7 @@ mobileFabToggle.addEventListener("click", () => {
 
 document.addEventListener("click", (event) => {
   if (!mobileFab.contains(event.target)) closeMobileFab();
+  if (!sortToggle.contains(event.target) && !sortMenu.contains(event.target)) closeSortMenu();
 });
 
 closeModalButton.addEventListener("click", closeAndReset);
@@ -280,6 +295,10 @@ modal.addEventListener("click", (event) => {
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     if (!modal.classList.contains("hidden")) closeAndReset();
+    if (!sortMenu.hidden) {
+      closeSortMenu();
+      sortToggle.focus();
+    }
     closeMobileFab();
     return;
   }
@@ -345,6 +364,25 @@ form.addEventListener("submit", async (event) => {
 
 searchField.addEventListener("input", renderConnections);
 
+sortOptions.forEach((option) => {
+  option.addEventListener("click", () => setSortMode(option.dataset.sort));
+});
+
+function closeSortMenu() {
+  sortMenu.hidden = true;
+  sortToggle.setAttribute("aria-expanded", "false");
+}
+
+function setSortMode(mode) {
+  sortMode = mode;
+  sortOptions.forEach((option) => {
+    option.setAttribute("aria-pressed", String(option.dataset.sort === sortMode));
+  });
+  sortToggle.classList.toggle("is-active", sortMode !== "id");
+  closeSortMenu();
+  renderConnections();
+}
+
 window.addEventListener("history:applied", (event) => {
   const affected = event.detail.affected;
   if (affected.includes("stops")) {
@@ -353,6 +391,12 @@ window.addEventListener("history:applied", (event) => {
   if (affected.includes("connections")) {
     loadConnections();
   }
+});
+
+sortToggle.addEventListener("click", () => {
+  const isOpen = sortToggle.getAttribute("aria-expanded") === "true";
+  sortMenu.hidden = isOpen;
+  sortToggle.setAttribute("aria-expanded", String(!isOpen));
 });
 
 loadStops();
