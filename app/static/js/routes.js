@@ -65,8 +65,8 @@ function closeEstimateReview(confirmed) {
 function reviewEstimates(preview, isEditing) {
   estimateReviewTitle.textContent = isEditing ? "Review route changes" : "Review route distances";
   estimateReviewDescription.textContent = preview.estimates.length
-    ? `We found ${preview.estimates.length} missing ${preview.estimates.length === 1 ? "connection" : "connections"} that can be estimated.`
-    : "No new distances can be estimated for this route.";
+    ? `We found ${preview.estimates.length} missing ${preview.estimates.length === 1 ? "connection" : "connections"} with available approximate distances.`
+    : "No approximate distance is available for this route.";
   estimateReviewSave.textContent = isEditing ? "Save changes" : "Save route";
 
   estimateReviewEstimates.replaceChildren();
@@ -358,12 +358,12 @@ function renderRoutes() {
     const nameCell = makeCell("", "Route", "font-medium text-ink");
     const nameTitle = document.createElement("div");
     nameTitle.className = "font-semibold text-ink";
-    nameTitle.textContent = route.name;
+    nameTitle.textContent = cleanRouteDisplayText(route.name);
     nameCell.appendChild(nameTitle);
     if (route.description) {
       const description = document.createElement("div");
       description.className = "mt-0.5 text-sm font-normal text-ink-muted";
-      description.textContent = route.description;
+      description.textContent = cleanRouteDisplayText(route.description);
       nameCell.appendChild(description);
     }
     if (route.puv_types && route.puv_types.length) {
@@ -750,3 +750,11 @@ async function start() {
 setSelectedPuvTypes(["jeepney", "tricycle"]);
 
 start();
+
+function cleanRouteDisplayText(text) {
+  return text
+    .replace(/\s*\(estimated\)\s*/gi, "")
+    .replace(/\bestimates\b/gi, "approximations")
+    .replace(/\bestimated\b/gi, "approximate")
+    .trim();
+}
