@@ -210,6 +210,7 @@ function startEdit(route) {
   formTitle.textContent = "Edit route #" + route.id;
   saveButton.textContent = "Save changes";
   renderSelected();
+  setSelectedPuvTypes(route.puv_types);
   openModal();
 }
 
@@ -259,6 +260,14 @@ function renderRoutes() {
       description.className = "mt-0.5 text-sm font-normal text-ink-muted";
       description.textContent = route.description;
       nameCell.appendChild(description);
+    }
+    if (route.puv_types && route.puv_types.length) {
+      const puvText = document.createElement("div");
+      puvText.className = "mt-1 text-xs font-medium text-maroon";
+      puvText.textContent = "PUV: " + route.puv_types
+        .map((type) => type === "tricycle" ? "Tricycle / Pakyaw" : type.charAt(0).toUpperCase() + type.slice(1))
+        .join(" • ");
+      nameCell.appendChild(puvText);
     }
     row.appendChild(nameCell);
 
@@ -494,6 +503,18 @@ composeButton.addEventListener("click", async () => {
   showMessage("Route composition added to the editable draft.");
 });
 
+const puvTypeInputs = Array.from(document.querySelectorAll('input[name="route-puv-type"]'));
+
+function selectedPuvTypes() {
+  return puvTypeInputs.filter((input) => input.checked).map((input) => input.value);
+}
+
+function setSelectedPuvTypes(types) {
+  puvTypeInputs.forEach((input) => {
+    input.checked = types.includes(input.value);
+  });
+}
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -501,11 +522,16 @@ form.addEventListener("submit", async (event) => {
     showMessage("A route needs at least 2 stops.", true, [selectedList]);
     return;
   }
+  if (selectedPuvTypes().length === 0) {
+    showMessage("Select at least one applicable PUV type.", true, [document.getElementById("puv-type-options")]);
+    return;
+  }
 
   const payload = {
     name: nameField.value,
     description: descriptionField.value,
     stop_ids: selectedStopIds,
+    puv_types: selectedPuvTypes(),
   };
   const editingId = idField.value;
 
@@ -540,5 +566,7 @@ async function start() {
   await loadStops();
   await loadRoutes();
 }
+
+setSelectedPuvTypes(["jeepney", "tricycle"]);
 
 start();

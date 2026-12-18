@@ -25,7 +25,8 @@ CREATE TABLE IF NOT EXISTS connections (
 CREATE TABLE IF NOT EXISTS routes (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     name        TEXT NOT NULL UNIQUE COLLATE NOCASE,
-    description TEXT NOT NULL DEFAULT ''
+    description TEXT NOT NULL DEFAULT '',
+    puv_types   TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS route_stops (
@@ -92,6 +93,14 @@ def get_connection():
     conn = sqlite3.connect(DATABASE_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    routes_table = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='routes'"
+    ).fetchone()
+    if routes_table:
+        route_columns = {row["name"] for row in conn.execute("PRAGMA table_info(routes)")}
+        if "puv_types" not in route_columns:
+            conn.execute("ALTER TABLE routes ADD COLUMN puv_types TEXT NOT NULL DEFAULT ''")
+            conn.commit()
     return conn
 
 

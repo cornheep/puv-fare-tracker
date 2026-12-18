@@ -54,6 +54,53 @@ FARE_RATES = {
 }
 FARE_NOTE = "Sample rates for demonstration only. These are not official transportation fare rates."
 
+# Illustrative PUV fare profiles. Bus values for Route 8/9 are sourced from
+# their OpenStreetMap/LTFRB tags; jeepney/tricycle values remain estimates.
+PUV_RATES = {
+    "bus": {
+        "label": "Bus",
+        "base_fare": 15.0,
+        "included_distance_km": 4.0,
+        "per_km_rate": 2.65,
+    },
+    "jeepney": {
+        "label": "Jeepney",
+        "base_fare": 13.0,
+        "included_distance_km": 4.0,
+        "per_km_rate": 1.8,
+    },
+    "tricycle": {
+        "label": "Tricycle (Special Trip / Pakyaw)",
+        "base_fare": 45.0,
+        "minimum_fare": 45.0,
+        "maximum_fare": 60.0,
+        "included_distance_km": 3.0,
+        "per_km_rate": 10.0,
+        "special_trip": True,
+    },
+}
+PUV_NOTE = (
+    "Bus rates for Route 8/9 reflect OSM/LTFRB route tags. Jeepney rates are "
+    "illustrative estimates. Tricycle special trips use ₱45.00–₱60.00 for the "
+    "first 3 km, plus ₱10.00 per succeeding kilometer."
+)
+
+# Bus is limited to routes with an OSM route=bus classification. Estimated
+# Bulacan and Santa Maria corridors are left to jeepney/tricycle estimates.
+def allowed_puv_types(route):
+    configured = route.get("puv_types", "")
+    if configured:
+        types = [item for item in configured.split(",") if item in PUV_RATES]
+        if types:
+            return types
+
+    route_name = route["name"].lower()
+    if "route 8:" in route_name or "route 9:" in route_name:
+        return ["bus", "tricycle"]
+    if route["id"] in {3, 4, 5} or "bulacan" in route_name:
+        return ["jeepney"]
+    return ["jeepney", "tricycle"]
+
 
 def load_structures(clear_history=True):
     stops_by_id.clear()
@@ -72,7 +119,7 @@ def load_structures(clear_history=True):
         for row in conn.execute("SELECT stop_a_id, stop_b_id, distance_km FROM connections"):
             graph.add_edge(row["stop_a_id"], row["stop_b_id"], row["distance_km"])
 
-        for row in conn.execute("SELECT id, name, description FROM routes ORDER BY id"):
+        for row in conn.execute("SELECT id, name, description, puv_types FROM routes ORDER BY id"):
             routes_by_id[row["id"]] = {**dict(row), "stops": LinkedList()}
 
         for row in conn.execute(
@@ -167,6 +214,8 @@ def read_route_fields():
     name = payload.get("name")
     description = payload.get("description", "")
     stop_ids = payload.get("stop_ids")
+    puv_types = payload.get("puv_types")
+    puv_types_text = ""
     if description is None:
         description = ""
 
@@ -195,7 +244,18 @@ def read_route_fields():
             raise ValueError(f"Stop #{stop_id} does not exist.")
     if len(set(stop_ids)) != len(stop_ids):
         raise ValueError("A stop can appear only once in a route.")
-    return name, description, stop_ids
+    if puv_types is not None:
+        if not isinstance(puv_types, list):
+            raise ValueError("PUV types must be a list.")
+        if not puv_types:
+            raise ValueError("Select at least one PUV type for the route.")
+        if len(set(puv_types)) != len(puv_types):
+            raise ValueError("PUV types cannot be duplicated.")
+        for puv_type in puv_types:
+            if puv_type not in PUV_RATES:
+                raise ValueError("The route contains an invalid PUV type.")
+        puv_types_text = ",".join(puv_types)
+    return name, description, stop_ids, puv_types_text
 
 
 def find_unconnected_pairs(route):
@@ -214,9 +274,11 @@ def route_view(route):
         "id": route["id"],
         "name": route["name"],
         "description": route["description"],
+        "puv_types": allowed_puv_types(route),
         "stop_ids": stop_ids,
         "stops": [{"id": stop_id, "name": stops_by_id[stop_id]["name"]} for stop_id in stop_ids],
         "unconnected_pairs": find_unconnected_pairs(route),
+        "allowed_vehicle_types": allowed_puv_types(route),
     }
 
 
@@ -512,7 +574,7 @@ def list_routes():
 @api.route("/routes", methods=["POST"])
 def create_route():
     try:
-        name, description, stop_ids = read_route_fields()
+        name, description, stop_ids, puv_types_text = read_route_fields()
     except ValueError as problem:
         return error(str(problem), 400)
 
@@ -520,7 +582,7 @@ def create_route():
     try:
         with conn:
             cursor = conn.execute(
-                "INSERT INTO routes (name, description) VALUES (?, ?)", (name, description)
+                "INSERT INTO routes (name, description, puv_types) VALUES (?, ?, ?)", (name, description, puv_types_text)
             )
             route_id = cursor.lastrowid
             save_route_stops(conn, route_id, stop_ids)
@@ -547,7 +609,7 @@ def edit_route(route_id):
         return error("Route not found.", 404)
 
     try:
-        name, description, stop_ids = read_route_fields()
+        name, description, stop_ids, puv_types_text = read_route_fields()
     except ValueError as problem:
         return error(str(problem), 400)
 
@@ -555,8 +617,8 @@ def edit_route(route_id):
     try:
         with conn:
             conn.execute(
-                "UPDATE routes SET name = ?, description = ? WHERE id = ?",
-                (name, description, route_id),
+                "UPDATE routes SET name = ?, description = ?, puv_types = ? WHERE id = ?",
+                (name, description, puv_types_text, route_id),
             )
             save_route_stops(conn, route_id, stop_ids)
     except sqlite3.IntegrityError:
@@ -568,6 +630,7 @@ def edit_route(route_id):
     route["name"] = name
     route["description"] = description
     route["stops"] = LinkedList.from_list(stop_ids)
+    route["puv_types"] = puv_types_text
     record_mutation("route", before, route_snapshot(route), f'Edited route "{name}"')
     return success(route_view(route), "Route updated.")
 
@@ -650,8 +713,8 @@ def apply_snapshot(conn, entity, snapshot, record_id):
                 )
             else:
                 conn.execute(
-                    "INSERT INTO routes (id, name, description) VALUES (?, ?, ?)",
-                    (record_id, snapshot["name"], snapshot["description"]),
+                    "INSERT INTO routes (id, name, description, puv_types) VALUES (?, ?, ?, ?)",
+                    (record_id, snapshot["name"], snapshot["description"], snapshot.get("puv_types", "")),
                 )
             save_route_stops(conn, record_id, snapshot["stop_ids"])
     else:
@@ -748,7 +811,11 @@ def fare_categories():
         {"key": key, "label": rates["label"], "discount_percent": rates["discount_percent"]}
         for key, rates in FARE_RATES.items()
     ]
-    return success({"categories": categories, "note": FARE_NOTE})
+    puv_types = [
+        {"key": key, "label": rates["label"], "base_fare": rates["base_fare"]}
+        for key, rates in PUV_RATES.items()
+    ]
+    return success({"categories": categories, "puv_types": puv_types, "note": PUV_NOTE})
 
 
 @api.route("/fare/calculate", methods=["POST"])
@@ -760,14 +827,22 @@ def calculate_fare():
 
     route_id = payload.get("route_id")
     category_key = payload.get("category")
+    puv_type = payload.get("puv_type")
     if isinstance(route_id, bool) or not isinstance(route_id, int):
         return error("Select a route.", 400)
     if not isinstance(category_key, str) or category_key not in FARE_RATES:
         return error("Select a valid passenger category.", 400)
+    if not isinstance(puv_type, str) or puv_type not in PUV_RATES:
+        return error("Select a valid PUV type.", 400)
 
     route = routes_by_id.get(route_id)
     if route is None:
         return error("Route not found.", 404)
+    if puv_type not in allowed_puv_types(route):
+        return error(
+            f'{PUV_RATES[puv_type]["label"]} is not applicable to this route.',
+            400,
+        )
 
     segments = []
     previous = None
@@ -791,26 +866,57 @@ def calculate_fare():
     if not segments:
         return error("This route needs at least two stops.", 422)
 
-    rates = FARE_RATES[category_key]
+    puv_rates = PUV_RATES[puv_type]
+    passenger_rates = FARE_RATES[category_key]
     total_distance = round(sum(segment["distance_km"] for segment in segments), 2)
-    chargeable_distance = max(0, total_distance - rates["included_distance_km"])
-    extra_charge = chargeable_distance * rates["per_km_rate"]
-    raw_fare = rates["base_fare"] + extra_charge
-    final_fare = raw_fare * (1 - rates["discount_percent"] / 100)
+    chargeable_distance = max(0, total_distance - puv_rates["included_distance_km"])
+    extra_charge = chargeable_distance * puv_rates["per_km_rate"]
+    raw_fare = puv_rates["base_fare"] + extra_charge
+    final_fare = raw_fare * (1 - passenger_rates["discount_percent"] / 100)
+
+    if puv_rates.get("special_trip"):
+        succeeding_distance = max(0, round(total_distance - puv_rates["included_distance_km"], 2))
+        succeeding_charge = round(succeeding_distance * puv_rates["per_km_rate"], 2)
+        minimum_fare = round(puv_rates["minimum_fare"] + succeeding_charge, 2)
+        maximum_fare = round(puv_rates["maximum_fare"] + succeeding_charge, 2)
+        return success(
+            {
+                "route_name": route["name"],
+                "category": passenger_rates["label"],
+                "puv_type": puv_rates["label"],
+                "segments": segments,
+                "total_distance_km": total_distance,
+                "base_fare": puv_rates["minimum_fare"],
+                "maximum_base_fare": puv_rates["maximum_fare"],
+                "minimum_fare": minimum_fare,
+                "maximum_fare": maximum_fare,
+                "included_distance_km": puv_rates["included_distance_km"],
+                "chargeable_distance_km": succeeding_distance,
+                "per_km_rate": puv_rates["per_km_rate"],
+                "extra_charge": succeeding_charge,
+                "raw_fare": minimum_fare,
+                "discount_percent": 0,
+                "discount_amount": 0,
+                "final_fare": minimum_fare,
+                "fare_range": True,
+                "note": "Special trip / pakyaw: ₱45.00–₱60.00 for the first 3 km, plus ₱10.00 per succeeding kilometer. Final pricing may vary by agreement with the driver.",
+            }
+        )
 
     return success(
         {
             "route_name": route["name"],
-            "category": rates["label"],
+            "category": passenger_rates["label"],
+            "puv_type": puv_rates["label"],
             "segments": segments,
             "total_distance_km": total_distance,
-            "base_fare": rates["base_fare"],
-            "included_distance_km": rates["included_distance_km"],
+            "base_fare": puv_rates["base_fare"],
+            "included_distance_km": puv_rates["included_distance_km"],
             "chargeable_distance_km": round(chargeable_distance, 2),
-            "per_km_rate": rates["per_km_rate"],
+            "per_km_rate": puv_rates["per_km_rate"],
             "extra_charge": round(extra_charge, 2),
             "raw_fare": round(raw_fare, 2),
-            "discount_percent": rates["discount_percent"],
+            "discount_percent": passenger_rates["discount_percent"],
             "discount_amount": round(raw_fare - final_fare, 2),
             "final_fare": round(final_fare, 2),
             "note": FARE_NOTE,

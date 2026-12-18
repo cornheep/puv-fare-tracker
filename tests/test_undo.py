@@ -350,6 +350,35 @@ class UndoApiTests(unittest.TestCase):
         self.assertFalse(self.query("SELECT id FROM routes WHERE id = 1"))
         self.assertEqual(self.query("SELECT name FROM routes WHERE id = 99")[0]["name"], "Terminal to Town Plaza")
 
+    def test_fare_accepts_bus_and_tricycle_on_route_9(self):
+        self.request_json(
+            "PUT", "/api/routes/1",
+            {"name": "Route 9: Angat-Monumento (Bulacan segment)", "description": "test", "stop_ids": [1, 2, 3, 4], "puv_types": ["bus", "tricycle"]},
+        )
+        status, result = self.request_json(
+            "POST", "/api/fare/calculate",
+            {"route_id": 1, "puv_type": "bus", "category": "regular"},
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(result["data"]["puv_type"], "Bus")
+
+        status, result = self.request_json(
+            "POST", "/api/fare/calculate",
+            {"route_id": 1, "puv_type": "tricycle", "category": "regular"},
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(result["data"]["fare_range"])
+        self.assertEqual(result["data"]["included_distance_km"], 3.0)
+        self.assertEqual(result["data"]["per_km_rate"], 10.0)
+        self.assertEqual((result["data"]["minimum_fare"], result["data"]["maximum_fare"]), (70.0, 85.0))
+
+        status, result = self.request_json(
+            "POST", "/api/fare/calculate",
+            {"route_id": 1, "puv_type": "jeepney", "category": "regular"},
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("not applicable", result["error"])
+
 
 if __name__ == "__main__":
     unittest.main()
