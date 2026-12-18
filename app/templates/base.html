@@ -3,10 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#7B1113">
   <title>{% block title %}PUV Fare Tracker{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dist/output.css') }}">
 </head>
 <body data-page="{{ request.path }}" class="flex min-h-screen flex-col overflow-x-clip font-sans leading-normal text-ink">
+  <div id="page-preloader" class="page-preloader" aria-hidden="true">
+    <div class="page-preloader-frame">
+      <div class="page-preloader-ring"></div>
+      <img class="page-preloader-logo" src="{{ url_for('static', filename='images/estribo-logo.png') }}" alt="">
+    </div>
+  </div>
+  <script>
+    try {
+      if (sessionStorage.getItem("estriboPreloaderSeen") === "true") {
+        document.getElementById("page-preloader")?.remove();
+      }
+    } catch (e) {}
+  </script>
   
   <header class="site-header sticky top-0 z-50 -mb-16 w-full overflow-x-clip border-b border-white/10 bg-maroon text-white shadow-lg shadow-maroon-dark/10 backdrop-blur-xl">
 
@@ -40,6 +54,9 @@
         class="mobile-nav-panel fixed right-0 top-0 z-60 hidden h-dvh w-[min(20rem,88vw)] opacity-0 overflow-y-auto overscroll-contain border-l border-border-light bg-white px-5 pb-6 pt-24 text-ink shadow-2xl"
         aria-label="Mobile navigation"
         aria-hidden="true">
+        <a href="/" class="absolute left-5 top-3 flex h-11 items-center text-lg font-bold tracking-wide text-maroon no-underline" aria-label="Estribo home">
+          <span>ESTRIBO</span>
+        </a>
         <a href="/" class="mb-1 flex items-center gap-3 rounded-md px-4 py-3 text-ink no-underline transition hover:bg-elevated-light {{ 'bg-maroon/10 font-semibold text-maroon' if request.path == '/' else '' }}">
           <svg class="h-5 w-5 shrink-0 text-maroon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg>
           <span>Home</span>

@@ -30,6 +30,22 @@ window.setDialogOpen = (dialog, isOpen) => {
   }, DIALOG_TRANSITION_MS));
 };
 
+function hidePreloader() {
+  try {
+    sessionStorage.setItem("estriboPreloaderSeen", "true");
+  } catch (e) {}
+  const preloader = document.getElementById("page-preloader");
+  if (!preloader || preloader.dataset.dismissed === "true") return;
+  preloader.dataset.dismissed = "true";
+  preloader.classList.add("is-done");
+  window.setTimeout(() => preloader.remove(), 450);
+}
+
+window.addEventListener("load", () => {
+  window.setTimeout(hidePreloader, 1000);
+});
+window.setTimeout(hidePreloader, 3500);
+
 document.addEventListener("DOMContentLoaded", () => {
   const confirmDialog = document.getElementById("confirm-dialog");
   const confirmMessage = document.getElementById("confirm-message");
@@ -191,7 +207,41 @@ async function runHistoryAction(action) {
   await refreshHistoryState();
 }
 
+function hidePreloader() {
+  try {
+    sessionStorage.setItem("estriboPreloaderSeen", "true");
+  } catch (e) {}
+  const preloader = document.getElementById("page-preloader");
+  if (!preloader || preloader.dataset.dismissed === "true") return;
+  preloader.dataset.dismissed = "true";
+  preloader.classList.add("is-done");
+  window.setTimeout(() => preloader.remove(), 450);
+}
+
+window.addEventListener("load", () => {
+  window.setTimeout(hidePreloader, 1000);
+});
+window.setTimeout(hidePreloader, 3500);
+
 document.addEventListener("DOMContentLoaded", () => {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const scrollRevealItems = document.querySelectorAll("[data-about-reveal]");
+  if (scrollRevealItems.length > 0) {
+    if ("IntersectionObserver" in window && !reducedMotion.matches) {
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -32px 0px" });
+
+      scrollRevealItems.forEach((item) => revealObserver.observe(item));
+    } else {
+      scrollRevealItems.forEach((item) => item.classList.add("is-visible"));
+    }
+  }
+
   const modal = document.getElementById("welcome-modal");
   const notice = document.getElementById("welcome-notice");
   const summary = document.getElementById("welcome-summary");
@@ -453,6 +503,22 @@ function clearMessage() {
     if (box.dataset.visible === "false") box.querySelector("[data-message-text]").textContent = "";
   }, 200);
 }
+
+function hidePreloader() {
+  try {
+    sessionStorage.setItem("estriboPreloaderSeen", "true");
+  } catch (e) {}
+  const preloader = document.getElementById("page-preloader");
+  if (!preloader || preloader.dataset.dismissed === "true") return;
+  preloader.dataset.dismissed = "true";
+  preloader.classList.add("is-done");
+  window.setTimeout(() => preloader.remove(), 450);
+}
+
+window.addEventListener("load", () => {
+  window.setTimeout(hidePreloader, 1000);
+});
+window.setTimeout(hidePreloader, 3500);
 
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelector("#message .toast-dismiss")?.addEventListener("click", clearMessage);

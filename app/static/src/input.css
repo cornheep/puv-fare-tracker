@@ -33,6 +33,30 @@
 }
 
 @layer base {
+  html {
+    scrollbar-color: var(--color-maroon) var(--color-elevated-light);
+    scrollbar-width: thin;
+  }
+
+  ::-webkit-scrollbar {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-elevated-light);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid var(--color-elevated-light);
+    border-radius: 9999px;
+    background-color: var(--color-maroon);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-maroon-dark);
+  }
+
   html,
   body {
     background-color: var(--color-surface-light);
@@ -580,6 +604,61 @@
   border-radius: 9999px;
   background: radial-gradient(circle, rgb(217 155 38 / 16%), transparent 68%);
   pointer-events: none;
+}
+
+@media (max-width: 639px) {
+  .developer-card-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .developer-card-stack > article {
+    position: sticky;
+    width: 100%;
+    align-self: flex-start;
+    top: 5rem;
+    translate: none;
+  }
+
+  .developer-card-stack > article:not(:last-child) {
+    margin-bottom: 72dvh;
+  }
+
+  .developer-card-stack > article:nth-child(1) {
+    z-index: 1;
+  }
+
+  .developer-card-stack > article:nth-child(2) {
+    z-index: 2;
+  }
+
+  .developer-card-stack > article:nth-child(3) {
+    z-index: 3;
+  }
+
+  .developer-card-stack > article:nth-child(4) {
+    z-index: 4;
+  }
+}
+
+@media (max-width: 639px) and (prefers-reduced-motion: reduce) {
+  .developer-card-stack > article {
+    position: static;
+    top: auto;
+    z-index: auto;
+  }
+}
+
+.developer-parallax-glow {
+  position: absolute;
+  top: 8%;
+  right: -9rem;
+  width: 25rem;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(217 155 38 / 16%), transparent 68%);
+  pointer-events: none;
   transform: translate3d(0, var(--developer-parallax-y, 0), 0);
   will-change: transform;
 }
@@ -956,7 +1035,123 @@ body[data-page="/fare"] main {
   }
 }
 
+.page-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, var(--color-maroon) 0%, var(--color-maroon-deep) 100%);
+  opacity: 1;
+  transition: opacity 420ms var(--ease-ui-out), transform 420ms var(--ease-ui-out);
+}
+
+.page-preloader.is-done {
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(1.03);
+}
+
+.page-preloader-frame {
+  position: relative;
+  display: flex;
+  width: 6.5rem;
+  height: 6.5rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.page-preloader-ring {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgb(255 255 255 / 16%);
+  border-top-color: var(--color-gold);
+  border-radius: 9999px;
+  animation: preloader-spin 900ms linear infinite;
+}
+
+.page-preloader-logo {
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: contain;
+}
+
+@keyframes preloader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.about-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 450ms var(--ease-ui-out),
+    transform 450ms var(--ease-ui-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.about-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .page-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, var(--color-maroon) 0%, var(--color-maroon-deep) 100%);
+  opacity: 1;
+  transition: opacity 420ms var(--ease-ui-out), transform 420ms var(--ease-ui-out);
+}
+
+.page-preloader.is-done {
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(1.03);
+}
+
+.page-preloader-frame {
+  position: relative;
+  display: flex;
+  width: 6.5rem;
+  height: 6.5rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.page-preloader-ring {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgb(255 255 255 / 16%);
+  border-top-color: var(--color-gold);
+  border-radius: 9999px;
+  animation: preloader-spin 900ms linear infinite;
+}
+
+.page-preloader-logo {
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: contain;
+}
+
+@keyframes preloader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.about-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
   body[data-page="/stops"] .stops-mobile-fab-trigger {
     transition: background-color 150ms ease;
   }

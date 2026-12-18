@@ -9,7 +9,7 @@
       src="{{ url_for('static', filename='images/Home_carousel1.png') }}"
       alt="A line of colorful public utility jeepneys on a city street">
 
-    <div class="absolute inset-y-0 right-0 w-[50%] bg-linear-to-l from-maroon-deep via-maroon-deep/90 to-transparent" aria-hidden="true"></div>
+    <div class="absolute inset-y-0 right-0 w-full bg-linear-to-l from-maroon-deep via-maroon-deep/90 to-transparent sm:w-[60%]" aria-hidden="true"></div>
 
     <div class="relative mx-auto flex w-full max-w-7xl justify-end px-6 text-right sm:px-8 lg:px-10">
       <div class="w-full max-w-3xl">
@@ -40,17 +40,17 @@
     </div>
 
     <div class="mx-auto mt-12 grid w-full max-w-240 gap-4 sm:grid-cols-3">
-      <article class="rounded-xl border border-border-light border-t-2 border-t-gold bg-white p-5 text-ink shadow-sm">
+      <article data-about-reveal style="--reveal-delay: 0ms" class="about-reveal rounded-xl border border-border-light border-t-2 border-t-gold bg-white p-5 text-ink shadow-sm">
         <p class="mb-2 font-mono text-sm text-maroon">01 / NETWORK</p>
         <h3 class="mb-2 text-xl font-semibold">Stops & connections</h3>
         <p class="text-sm leading-relaxed text-ink-muted">Browse stops and see which nearby stops are connected in the saved network.</p>
       </article>
-      <article class="rounded-xl border border-border-light border-t-2 border-t-gold bg-white p-5 text-ink shadow-sm">
+      <article data-about-reveal style="--reveal-delay: 70ms" class="about-reveal rounded-xl border border-border-light border-t-2 border-t-gold bg-white p-5 text-ink shadow-sm">
         <p class="mb-2 font-mono text-sm text-maroon">02 / JOURNEY</p>
         <h3 class="mb-2 text-xl font-semibold">Ordered routes</h3>
         <p class="text-sm leading-relaxed text-ink-muted">Keep stops in sequence so each journey is clear from its starting point to its destination.</p>
       </article>
-      <article class="rounded-xl border border-border-light border-t-2 border-t-gold bg-white p-5 text-ink shadow-sm">
+      <article data-about-reveal style="--reveal-delay: 140ms" class="about-reveal rounded-xl border border-border-light border-t-2 border-t-gold bg-white p-5 text-ink shadow-sm">
         <p class="mb-2 font-mono text-sm text-maroon">03 / ESTIMATE</p>
         <h3 class="mb-2 text-xl font-semibold">Fare calculator</h3>
         <p class="text-sm leading-relaxed text-ink-muted">Review segment distances and an itemized estimate based on the selected vehicle and passenger category.</p>
@@ -60,7 +60,7 @@
 
   <section class="border-t border-border-light bg-white px-6 py-14 text-ink sm:px-8 sm:py-20 lg:px-10"
     aria-labelledby="goals-title">
-    <div class="mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
+    <div data-about-reveal class="about-reveal mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
       <div>
         <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-maroon">Where the idea came from</p>
         <h2 id="goals-title" class="text-3xl font-bold sm:text-4xl">A small tool for a familiar question.</h2>
@@ -75,7 +75,7 @@
 
   <section class="border-t border-border-light bg-transparent px-6 py-14 text-ink sm:px-8 sm:py-20 lg:px-10"
     aria-labelledby="audience-title">
-    <div class="mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
+    <div data-about-reveal class="about-reveal mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
       <div>
         <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-maroon">Who it is for</p>
         <h2 id="audience-title" class="text-3xl font-bold sm:text-4xl">Built for people learning how a route fits
@@ -90,7 +90,7 @@
 
   <section class="border-t border-border-light bg-white px-6 py-14 text-ink sm:px-8 sm:py-20 lg:px-10"
     aria-labelledby="proof-title">
-    <div class="mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
+    <div data-about-reveal class="about-reveal mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
       <div>
         <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-maroon">What the prototype demonstrates</p>
         <h2 id="proof-title" class="text-3xl font-bold sm:text-4xl">A working foundation, with honest limits.</h2>
@@ -104,7 +104,7 @@
 
   <section class="border-t border-border-light bg-transparent px-6 py-14 text-ink sm:px-8 sm:py-20 lg:px-10"
     aria-labelledby="technology-title">
-    <div class="mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
+    <div data-about-reveal class="about-reveal mx-auto grid w-full max-w-240 gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
       <div>
         <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-maroon">Under the hood</p>
         <h2 id="technology-title" class="text-3xl font-bold sm:text-4xl">Tools used to build Estribo.</h2>
@@ -153,16 +153,14 @@
 
   <section id="developers" class="border-t border-border-light bg-white px-6 py-14 text-ink sm:px-8 sm:py-20 lg:px-10"
     aria-labelledby="developers-title">
-    <div class="developer-parallax-glow" data-developer-parallax aria-hidden="true"></div>
     <div class="relative z-10 mx-auto w-full max-w-240">
-      <p class="developer-reveal mb-2 text-sm font-semibold uppercase tracking-widest text-maroon" data-developer-reveal>The team</p>
-      <h2 id="developers-title" class="developer-reveal mb-3 text-3xl font-bold sm:text-4xl" data-developer-reveal>Meet the developers</h2>
-      <p class="developer-reveal mb-9 max-w-2xl text-ink-muted" data-developer-reveal>A small team brought the route data, fare logic, interface, and project documentation together in one prototype.</p>
+      <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-maroon">The team</p>
+      <h2 id="developers-title" class="mb-3 text-3xl font-bold sm:text-4xl">Meet the developers</h2>
+      <p class="mb-9 max-w-2xl text-ink-muted">A small team brought the route data, fare logic, interface, and project documentation together in one prototype.</p>
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <article
-          data-developer-reveal data-developer-parallax
-          class="developer-reveal developer-parallax rounded-xl border border-border-light bg-white p-4 shadow-sm transition duration-300 ease-in-out hover:scale-[1.02] hover:border-gold hover:shadow-md hover:shadow-gold/20">
+          class="rounded-xl border border-border-light bg-white p-4 shadow-sm">
           <img class="mb-5 aspect-square w-full rounded-lg object-cover"
             src="{{ url_for('static', filename='images/Shan_Ren-1x1.jpg') }}" alt="Shan Ren">
           <p class="mb-1 font-mono text-xs uppercase tracking-widest text-maroon">Project Manager</p>
@@ -171,8 +169,7 @@
           <p class="mt-4 border-t border-border-light pt-4 text-sm leading-relaxed text-ink-muted">Coordinates project planning and keeps the team aligned on the tracker’s scope.</p>
         </article>
         <article
-          data-developer-reveal data-developer-parallax
-          class="developer-reveal developer-parallax rounded-xl border border-border-light bg-white p-4 shadow-sm transition duration-300 ease-in-out hover:scale-[1.02] hover:border-gold hover:shadow-md hover:shadow-gold/20">
+          class="rounded-xl border border-border-light bg-white p-4 shadow-sm">
           <img class="mb-5 aspect-square w-full rounded-lg object-cover"
             src="{{ url_for('static', filename='images/Gabriel-1x1.png') }}" alt="Gabriel">
           <p class="mb-1 font-mono text-xs uppercase tracking-widest text-maroon">Lead Developer • Backend</p>
@@ -181,8 +178,7 @@
           <p class="mt-4 border-t border-border-light pt-4 text-sm leading-relaxed text-ink-muted">Builds the Flask and SQLite services behind stop, connection, route, fare data and handles deployment of the application.</p>
         </article>
         <article
-          data-developer-reveal data-developer-parallax
-          class="developer-reveal developer-parallax rounded-xl border border-border-light bg-white p-4 shadow-sm transition duration-300 ease-in-out hover:scale-[1.02] hover:border-gold hover:shadow-md hover:shadow-gold/20">
+          class="rounded-xl border border-border-light bg-white p-4 shadow-sm">
           <img class="mb-5 aspect-square w-full rounded-lg object-cover"
             src="{{ url_for('static', filename='images/Jomari-1x1.jpg') }}" alt="Jomari">
           <p class="mb-1 font-mono text-xs uppercase tracking-widest text-maroon">Developer • Frontend</p>
@@ -191,8 +187,7 @@
           <p class="mt-4 border-t border-border-light pt-4 text-sm leading-relaxed text-ink-muted">Develops the pages and browser interactions for exploring routes and estimating fares.</p>
         </article>
         <article
-          data-developer-reveal data-developer-parallax
-          class="developer-reveal developer-parallax rounded-xl border border-border-light bg-white p-4 shadow-sm transition duration-300 ease-in-out hover:scale-[1.02] hover:border-gold hover:shadow-md hover:shadow-gold/20">
+          class="rounded-xl border border-border-light bg-white p-4 shadow-sm">
           <img class="mb-5 aspect-square w-full rounded-lg object-cover"
             src="{{ url_for('static', filename='images/K-net-1x1.jpg') }}" alt="K-net">
           <p class="mb-1 font-mono text-xs uppercase tracking-widest text-maroon">Technical Writer</p>
