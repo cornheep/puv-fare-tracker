@@ -215,7 +215,7 @@ def read_distance(payload):
 
 
 def coordinates_from_description(description):
-    match = re.search(r"coordinates ([0-9]+\.[0-9]+), ([0-9]+\.[0-9]+)", description)
+    match = re.search(r"coordinates (-?[0-9]+\.[0-9]+), (-?[0-9]+\.[0-9]+)", description)
     if match is None:
         return None
     return float(match.group(1)), float(match.group(2))

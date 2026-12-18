@@ -498,6 +498,23 @@ class UndoApiTests(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertIn("not applicable", result["error"])
 
+    def test_route_connection_preview_accepts_negative_coordinates(self):
+        self.request_json(
+            "PUT", "/api/stops/2",
+            {"name": "Poblacion", "description": "Mapped stop; coordinates -14.0000000, -120.0000000."},
+        )
+        self.request_json(
+            "PUT", "/api/stops/4",
+            {"name": "Town Plaza", "description": "Mapped stop; coordinates -14.0100000, -120.0000000."},
+        )
 
-if __name__ == "__main__":
-    unittest.main()
+        status, result = self.request_json(
+            "POST", "/api/routes/estimate-connections", {"stop_ids": [1, 2, 4]}
+        )
+        self.assertEqual(status, 200)
+        estimate = next(
+            item for item in result["data"]["estimates"]
+            if (item["stop_a_id"], item["stop_a_name"]) == (2, "Poblacion")
+        )
+        self.assertGreater(estimate["distance_km"], 0)
+        self.assertEqual(result["data"]["unresolved"], [])
