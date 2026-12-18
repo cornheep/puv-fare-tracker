@@ -112,11 +112,60 @@
         <button class="btn-secondary mt-3 cursor-pointer" type="button" id="compose-route-button">Compose route into draft</button>
       </div>
 
+      <div class="mt-4 border-t border-border-light pt-4">
+        <h3 class="font-semibold text-ink">Find stops between two endpoints</h3>
+        <p class="mt-1 text-sm text-ink-muted">Searches saved route sequences only; it does not invent PUV service.</p>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+          <div>
+            <label class="field-label mb-1.5 block" for="path-start-stop">Starting stop</label>
+            <select class="field-control w-full text-base" id="path-start-stop"></select>
+          </div>
+          <div>
+            <label class="field-label mb-1.5 block" for="path-end-stop">Ending stop</label>
+            <select class="field-control w-full text-base" id="path-end-stop"></select>
+          </div>
+        </div>
+        <button class="btn-secondary mt-3 cursor-pointer" type="button" id="find-saved-sequences">Find saved sequence</button>
+        <label class="field-label mb-1.5 mt-3 block" for="path-candidate-picker" id="path-candidate-label" hidden>Matching route sequence</label>
+        <select class="field-control w-full text-base" id="path-candidate-picker" hidden disabled></select>
+        <button class="btn-secondary mt-3 cursor-pointer" type="button" id="use-path-sequence" hidden disabled>Replace draft with this sequence</button>
+        <p id="path-finder-note" class="mt-2 text-sm text-ink-muted" role="status" hidden></p>
+      </div>
+
       <div class="mt-5 flex flex-wrap justify-end gap-2">
         <button class="btn-secondary cursor-pointer" type="button" id="cancel-button">Cancel</button>
         <button class="btn-primary cursor-pointer" type="submit" id="save-button">Create route</button>
       </div>
     </form>
+  </div>
+</div>
+
+<div id="estimate-review-modal" class="dialog-overlay fixed inset-0 z-60 hidden items-center justify-center overflow-y-auto bg-black/50 px-4 py-6" role="dialog" aria-modal="true" aria-labelledby="estimate-review-title" aria-describedby="estimate-review-description" aria-hidden="true">
+  <div class="dialog-panel my-auto max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-xl border border-border-light bg-white p-5 shadow-2xl sm:p-6">
+    <div class="mb-4">
+      <p class="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-maroon">Distance review</p>
+      <h2 id="estimate-review-title" class="text-lg font-bold text-ink">Review route distances</h2>
+      <p id="estimate-review-description" class="mt-1 text-sm leading-relaxed text-ink-muted">Check the approximate distances before saving this route.</p>
+    </div>
+
+    <div id="estimate-review-estimates-section" class="mb-4" hidden>
+      <h3 class="mb-2 text-sm font-semibold text-ink">New estimates</h3>
+      <ul id="estimate-review-estimates" class="divide-y divide-border-light rounded-lg border border-border-light"></ul>
+    </div>
+    <div id="estimate-review-no-estimates" class="mb-4 rounded-lg border border-border-light bg-surface-light px-3.5 py-3 text-sm text-ink-muted" hidden></div>
+
+    <div id="estimate-review-unresolved-section" class="mb-4" hidden>
+      <h3 class="mb-2 text-sm font-semibold text-ink">Still needs a distance</h3>
+      <ul id="estimate-review-unresolved" class="space-y-1.5"></ul>
+    </div>
+
+    <p class="mb-5 rounded-lg border-l-4 border-gold bg-surface-light px-3.5 py-3 text-xs leading-relaxed text-ink-muted">
+      Estimates use straight-line distance × 1.25. They are approximate, not measured road distances or confirmation of PUV service. Existing connections will not be changed.
+    </p>
+    <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <button id="estimate-review-cancel" class="btn-secondary cursor-pointer" type="button">Back to route</button>
+      <button id="estimate-review-save" class="btn-primary cursor-pointer" type="button">Save route</button>
+    </div>
   </div>
 </div>
 

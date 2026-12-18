@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS connections (
     stop_a_id   INTEGER NOT NULL REFERENCES stops(id) ON DELETE CASCADE,
     stop_b_id   INTEGER NOT NULL REFERENCES stops(id) ON DELETE CASCADE,
     distance_km REAL NOT NULL CHECK (distance_km > 0),
+    distance_source TEXT NOT NULL DEFAULT 'manual' CHECK (distance_source IN ('manual', 'estimated')),
     CHECK (stop_a_id < stop_b_id),
     UNIQUE (stop_a_id, stop_b_id)
 );
@@ -100,6 +101,16 @@ def get_connection():
         route_columns = {row["name"] for row in conn.execute("PRAGMA table_info(routes)")}
         if "puv_types" not in route_columns:
             conn.execute("ALTER TABLE routes ADD COLUMN puv_types TEXT NOT NULL DEFAULT ''")
+            conn.commit()
+    connections_table = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='connections'"
+    ).fetchone()
+    if connections_table:
+        connection_columns = {row["name"] for row in conn.execute("PRAGMA table_info(connections)")}
+        if "distance_source" not in connection_columns:
+            conn.execute(
+                "ALTER TABLE connections ADD COLUMN distance_source TEXT NOT NULL DEFAULT 'manual'"
+            )
             conn.commit()
     return conn
 

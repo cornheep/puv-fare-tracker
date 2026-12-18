@@ -1,4 +1,5 @@
 import os
+import sqlite3
 import tempfile
 import unittest
 
@@ -40,18 +41,43 @@ class SantaMariaBulacanResetTests(unittest.TestCase):
         try:
             stop_count = conn.execute("SELECT COUNT(*) FROM stops").fetchone()[0]
             connection_count = conn.execute("SELECT COUNT(*) FROM connections").fetchone()[0]
+            estimated_count = conn.execute(
+                "SELECT COUNT(*) FROM connections WHERE distance_source = 'estimated'"
+            ).fetchone()[0]
             route_count = conn.execute("SELECT COUNT(*) FROM routes").fetchone()[0]
         finally:
             conn.close()
 
         self.assertEqual(stop_count, len(REAL_STOPS))
         self.assertGreater(connection_count, 0)
+        self.assertEqual(estimated_count, connection_count)
         self.assertEqual(route_count, 8)
 
     def test_estimated_connections_are_normalized_and_positive(self):
         for stop_a_id, stop_b_id, distance_km in estimated_connection_rows():
             self.assertLess(stop_a_id, stop_b_id)
             self.assertGreater(distance_km, 0)
+
+    def test_existing_connections_table_migrates_with_manual_source(self):
+        legacy_path = os.path.join(self.temp_dir.name, "legacy.db")
+        with sqlite3.connect(legacy_path) as conn:
+            conn.execute(
+                "CREATE TABLE connections (id INTEGER PRIMARY KEY, stop_a_id INTEGER, "
+                "stop_b_id INTEGER, distance_km REAL)"
+            )
+            conn.execute(
+                "INSERT INTO connections VALUES (1, 1, 2, 2.5)"
+            )
+
+        database.DATABASE_PATH = legacy_path
+        conn = database.get_connection()
+        try:
+            row = conn.execute(
+                "SELECT distance_source FROM connections WHERE id = 1"
+            ).fetchone()
+        finally:
+            conn.close()
+        self.assertEqual(row["distance_source"], "manual")
 
 
 if __name__ == "__main__":

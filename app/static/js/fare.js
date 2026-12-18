@@ -70,7 +70,7 @@ function showResult(data) {
     const row = document.createElement("tr");
     addCells(
       row,
-      [segment.from, segment.to, `${segment.distance_km} km`],
+      [segment.from, segment.to, `${segment.distance_km} km${segment.distance_source === "estimated" ? " (estimated)" : ""}`],
       ["font-medium text-ink", "font-medium text-ink", "text-right tabular-nums text-ink-muted"],
       ["From", "To", "Distance (km)"]
     );
@@ -114,7 +114,9 @@ function showResult(data) {
   finalFare.textContent = data.fare_range
     ? money(data.minimum_fare) + "–" + money(data.maximum_fare) + "+"
     : money(data.final_fare);
-  resultNote.textContent = data.note;
+  resultNote.textContent = data.has_estimated_segments
+    ? "Some segment distances are rough estimates based on mapped coordinates (straight-line distance x 1.25), not measured road mileage or verified PUV service. " + data.note
+    : data.note;
   setResultVisible(true);
   showMessage("Fare estimate calculated.");
 }

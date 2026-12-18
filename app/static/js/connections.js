@@ -130,7 +130,11 @@ function renderConnections() {
     row.appendChild(makeCell(connection.id, "No.", "stop-id-cell"));
     row.appendChild(makeCell(connection.stop_a_name, "First stop", "font-medium text-ink"));
     row.appendChild(makeCell(connection.stop_b_name, "Second stop", "font-medium text-ink"));
-    row.appendChild(makeCell(`${connection.distance_km} km`, "Distance (km)", "tabular-nums"));
+    const distanceCell = makeCell("", "Distance (km)", "tabular-nums");
+    const distanceValue = document.createElement("span");
+    distanceValue.textContent = `${connection.distance_km} km`;
+    distanceCell.appendChild(distanceValue);
+    row.appendChild(distanceCell);
 
     if (editMode) {
       const actions = document.createElement("td");

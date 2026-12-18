@@ -28,12 +28,91 @@ const legPicker = document.getElementById("route-leg-picker");
 const selectedLegsList = document.getElementById("selected-legs");
 const compositionNote = document.getElementById("composition-note");
 const composeButton = document.getElementById("compose-route-button");
+const pathStartPicker = document.getElementById("path-start-stop");
+const pathEndPicker = document.getElementById("path-end-stop");
+const findSequencesButton = document.getElementById("find-saved-sequences");
+const pathCandidateLabel = document.getElementById("path-candidate-label");
+const pathCandidatePicker = document.getElementById("path-candidate-picker");
+const usePathSequenceButton = document.getElementById("use-path-sequence");
+const pathFinderNote = document.getElementById("path-finder-note");
+const estimateReviewModal = document.getElementById("estimate-review-modal");
+const estimateReviewTitle = document.getElementById("estimate-review-title");
+const estimateReviewDescription = document.getElementById("estimate-review-description");
+const estimateReviewEstimatesSection = document.getElementById("estimate-review-estimates-section");
+const estimateReviewEstimates = document.getElementById("estimate-review-estimates");
+const estimateReviewNoEstimates = document.getElementById("estimate-review-no-estimates");
+const estimateReviewUnresolvedSection = document.getElementById("estimate-review-unresolved-section");
+const estimateReviewUnresolved = document.getElementById("estimate-review-unresolved");
+const estimateReviewCancel = document.getElementById("estimate-review-cancel");
+const estimateReviewSave = document.getElementById("estimate-review-save");
 
 let allStops = [];
 let selectedStopIds = [];
 let allRoutes = [];
 let selectedLegIds = [];
+let pathCandidates = [];
 let editMode = false;
+let resolveEstimateReview;
+
+function closeEstimateReview(confirmed) {
+  if (!resolveEstimateReview) return;
+  window.setDialogOpen(estimateReviewModal, false);
+  const resolve = resolveEstimateReview;
+  resolveEstimateReview = null;
+  resolve(confirmed);
+}
+
+function reviewEstimates(preview, isEditing) {
+  estimateReviewTitle.textContent = isEditing ? "Review route changes" : "Review route distances";
+  estimateReviewDescription.textContent = preview.estimates.length
+    ? `We found ${preview.estimates.length} missing ${preview.estimates.length === 1 ? "connection" : "connections"} that can be estimated.`
+    : "No new distances can be estimated for this route.";
+  estimateReviewSave.textContent = isEditing ? "Save changes" : "Save route";
+
+  estimateReviewEstimates.replaceChildren();
+  for (const estimate of preview.estimates) {
+    const item = document.createElement("li");
+    item.className = "flex flex-wrap items-center justify-between gap-2 px-3.5 py-3";
+    const pair = document.createElement("span");
+    pair.className = "min-w-0 text-sm font-medium text-ink";
+    pair.textContent = `${estimate.stop_a_name} to ${estimate.stop_b_name}`;
+    const value = document.createElement("span");
+    value.className = "inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold tabular-nums text-ink";
+    value.textContent = `${estimate.distance_km} km`;
+    const badge = document.createElement("span");
+    badge.className = "rounded-md bg-gold-muted px-2 py-0.5 text-xs font-semibold text-maroon-dark";
+    badge.textContent = "Approx.";
+    value.appendChild(badge);
+    item.append(pair, value);
+    estimateReviewEstimates.appendChild(item);
+  }
+  estimateReviewEstimatesSection.hidden = preview.estimates.length === 0;
+  estimateReviewNoEstimates.hidden = preview.estimates.length !== 0;
+  estimateReviewNoEstimates.textContent = preview.existing_connections.length
+    ? "All route pairs already have a saved connection."
+    : "No coordinate data is available for the missing route pairs.";
+
+  estimateReviewUnresolved.replaceChildren();
+  for (const pair of preview.unresolved) {
+    const item = document.createElement("li");
+    item.className = "flex items-start gap-2 text-sm text-ink-muted";
+    const marker = document.createElement("span");
+    marker.className = "mt-0.5 text-maroon-dark";
+    marker.setAttribute("aria-hidden", "true");
+    marker.textContent = "•";
+    const text = document.createElement("span");
+    text.textContent = `${pair.stop_a_name} to ${pair.stop_b_name} has no coordinates; it will remain unconnected.`;
+    item.append(marker, text);
+    estimateReviewUnresolved.appendChild(item);
+  }
+  estimateReviewUnresolvedSection.hidden = preview.unresolved.length === 0;
+
+  window.setDialogOpen(estimateReviewModal, true);
+  requestAnimationFrame(() => estimateReviewCancel.focus());
+  return new Promise((resolve) => {
+    resolveEstimateReview = resolve;
+  });
+}
 
 function makeCell(text, label, className = "") {
   const cell = document.createElement("td");
@@ -96,6 +175,25 @@ function renderLegPicker() {
     option.value = route.id;
     option.textContent = route.name + " (" + route.stops.map((stop) => stop.name).join(" -> ") + ")";
     legPicker.appendChild(option);
+  }
+}
+
+function renderPathStopPickers() {
+  for (const [picker, placeholderText] of [
+    [pathStartPicker, "Select a starting stop"],
+    [pathEndPicker, "Select an ending stop"],
+  ]) {
+    picker.replaceChildren();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = placeholderText;
+    picker.appendChild(placeholder);
+    for (const stop of allStops) {
+      const option = document.createElement("option");
+      option.value = stop.id;
+      option.textContent = stop.name;
+      picker.appendChild(option);
+    }
   }
 }
 
@@ -179,9 +277,16 @@ function resetForm() {
   idField.value = "";
   selectedStopIds = [];
   selectedLegIds = [];
+  pathCandidates = [];
   formTitle.textContent = "Create a route";
   saveButton.textContent = "Create route";
   compositionNote.hidden = true;
+  pathFinderNote.hidden = true;
+  pathCandidateLabel.hidden = true;
+  pathCandidatePicker.hidden = true;
+  pathCandidatePicker.disabled = true;
+  usePathSequenceButton.hidden = true;
+  usePathSequenceButton.disabled = true;
   renderSelected();
   renderSelectedLegs();
 }
@@ -321,6 +426,7 @@ async function loadStops() {
   }
   allStops = result.data;
   renderSelected();
+  renderPathStopPickers();
 }
 
 async function loadRoutes() {
@@ -363,6 +469,53 @@ addStopButton.addEventListener("click", () => {
   renderSelected();
   clearInvalidState(selectedList);
   showMessage("Stop added to the route draft.");
+});
+
+findSequencesButton.addEventListener("click", async () => {
+  if (pathStartPicker.value === "" || pathEndPicker.value === "") {
+    pathFinderNote.textContent = "Choose both endpoints first.";
+    pathFinderNote.className = "mt-2 text-sm text-red-700";
+    pathFinderNote.hidden = false;
+    return;
+  }
+  const result = await apiRequest("/api/routes/find-sequences", "POST", {
+    start_stop_id: Number(pathStartPicker.value),
+    end_stop_id: Number(pathEndPicker.value),
+  });
+  pathCandidates = result.success ? result.data.candidates : [];
+  pathCandidatePicker.replaceChildren();
+  pathCandidates.forEach((candidate, index) => {
+    const option = document.createElement("option");
+    option.value = index;
+    option.textContent = `${candidate.route_name}: ${candidate.stops.map((stop) => stop.name).join(" → ")}`;
+    pathCandidatePicker.appendChild(option);
+  });
+  const found = result.success && pathCandidates.length > 0;
+  pathFinderNote.textContent = result.success
+    ? found
+      ? `Found ${pathCandidates.length} matching saved ${pathCandidates.length === 1 ? "sequence" : "sequences"}.`
+      : "No saved route contains these endpoints in this direction."
+    : result.error;
+  pathFinderNote.className = result.success ? "mt-2 text-sm text-ink-muted" : "mt-2 text-sm text-red-700";
+  pathFinderNote.hidden = false;
+  pathCandidateLabel.hidden = !found;
+  pathCandidatePicker.hidden = !found;
+  pathCandidatePicker.disabled = !found;
+  usePathSequenceButton.hidden = !found;
+  usePathSequenceButton.disabled = !found;
+});
+
+usePathSequenceButton.addEventListener("click", async () => {
+  const candidate = pathCandidates[Number(pathCandidatePicker.value)];
+  if (!candidate) return;
+  if (selectedStopIds.length > 0 && !(await window.confirmAction("Replace the current stop draft with this saved route sequence?"))) {
+    return;
+  }
+  selectedStopIds = [...candidate.stop_ids];
+  renderSelected();
+  pathFinderNote.textContent = `Draft replaced with the sequence from ${candidate.route_name}.`;
+  pathFinderNote.className = "mt-2 text-sm text-ink-muted";
+  pathFinderNote.hidden = false;
 });
 
 openAddButton.addEventListener("click", () => {
@@ -440,6 +593,10 @@ modal.addEventListener("click", (event) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
+    if (resolveEstimateReview) {
+      closeEstimateReview(false);
+      return;
+    }
     if (!modal.classList.contains("hidden")) closeAndReset();
     closeMobileFab();
     return;
@@ -462,6 +619,12 @@ document.addEventListener("keydown", (event) => {
     event.preventDefault();
     toggleEditMode();
   }
+});
+
+estimateReviewCancel.addEventListener("click", () => closeEstimateReview(false));
+estimateReviewSave.addEventListener("click", () => closeEstimateReview(true));
+estimateReviewModal.addEventListener("click", (event) => {
+  if (event.target === estimateReviewModal) closeEstimateReview(false);
 });
 
 stopSearch.addEventListener("input", renderPicker);
@@ -517,6 +680,12 @@ function setSelectedPuvTypes(types) {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  clearMessage();
+  const routeMessage = document.getElementById("message");
+  if (routeMessage) {
+    routeMessage.hidden = true;
+    routeMessage.dataset.visible = "false";
+  }
 
   if (selectedStopIds.length < 2) {
     showMessage("A route needs at least 2 stops.", true, [selectedList]);
@@ -534,6 +703,17 @@ form.addEventListener("submit", async (event) => {
     puv_types: selectedPuvTypes(),
   };
   const editingId = idField.value;
+
+  const preview = await apiRequest("/api/routes/estimate-connections", "POST", {
+    stop_ids: selectedStopIds,
+  });
+  if (!preview.success) {
+    showMessage(preview.error, true, [selectedList]);
+    return;
+  }
+
+  if (!(await reviewEstimates(preview.data, Boolean(editingId)))) return;
+  payload.auto_connect = true;
 
   let result;
   if (editingId) {

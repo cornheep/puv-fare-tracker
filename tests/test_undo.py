@@ -50,6 +50,11 @@ class UndoApiTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertIn(control, self.client.get(path).data)
 
+    def test_routes_page_renders_estimate_and_saved_sequence_controls(self):
+        response = self.client.get("/routes")
+        self.assertIn(b'id="find-saved-sequences"', response.data)
+        self.assertIn(b'id="use-path-sequence"', response.data)
+
     def test_about_page_renders_one_footer_with_its_disclaimer(self):
         response = self.client.get("/about")
         self.assertEqual(response.data.count(b"<footer"), 1)
@@ -134,12 +139,15 @@ class UndoApiTests(unittest.TestCase):
         self.assertFalse(self.query("SELECT id FROM routes WHERE id = ?", (route_id,)))
 
         self.request_json(
-            "PUT", "/api/routes/1", {"name": "Edited route", "description": "edited", "stop_ids": [1, 5, 6]}
+            "PUT", "/api/routes/1",
+            {"name": "Edited route", "description": "edited", "stop_ids": [1, 5, 6],
+             "puv_types": ["bus"]},
         )
         self.request_json("POST", "/api/undo")
         restored_route = routes.routes_by_id[1]
         self.assertEqual(restored_route["stops"].to_list(), [1, 2, 3, 4])
         self.assertEqual(restored_route["name"], "Terminal to Town Plaza")
+        self.assertEqual(restored_route["puv_types"], "")
         rows = self.query("SELECT stop_id, position FROM route_stops WHERE route_id = 1 ORDER BY position")
         self.assertEqual([tuple(row) for row in rows], [(1, 1), (2, 2), (3, 3), (4, 4)])
 
@@ -308,6 +316,117 @@ class UndoApiTests(unittest.TestCase):
         status, result = self.request_json("POST", "/api/routes/compose", {"route_ids": [first, second]})
         self.assertEqual(status, 200)
         self.assertEqual(result["data"]["unconnected_pairs"], ["Poblacion - School Gate"])
+
+    def test_route_connection_preview_estimates_only_missing_pairs_without_saving(self):
+        self.request_json(
+            "PUT", "/api/stops/2",
+            {"name": "Poblacion", "description": "Mapped stop; coordinates 14.0000000, 120.0000000."},
+        )
+        self.request_json(
+            "PUT", "/api/stops/4",
+            {"name": "Town Plaza", "description": "Mapped stop; coordinates 14.0100000, 120.0000000."},
+        )
+
+        status, result = self.request_json(
+            "POST", "/api/routes/estimate-connections", {"stop_ids": [1, 2, 4]}
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(len(result["data"]["existing_connections"]), 1)
+        self.assertEqual(result["data"]["existing_connections"][0]["distance_km"], 2.5)
+        estimate = result["data"]["estimates"][0]
+        self.assertEqual((estimate["stop_a_id"], estimate["stop_b_id"]), (2, 4))
+        self.assertGreater(estimate["distance_km"], 0)
+        self.assertEqual(result["data"]["unresolved"], [])
+        self.assertFalse(self.query("SELECT id FROM connections WHERE stop_a_id = 2 AND stop_b_id = 4"))
+
+    def test_route_connection_preview_reports_pairs_without_coordinates(self):
+        status, result = self.request_json(
+            "POST", "/api/routes/estimate-connections", {"stop_ids": [1, 3]}
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(result["data"]["estimates"], [])
+        self.assertEqual(len(result["data"]["unresolved"]), 1)
+
+    def test_find_saved_route_sequences_respects_route_direction(self):
+        status, result = self.request_json(
+            "POST", "/api/routes/find-sequences",
+            {"start_stop_id": 1, "end_stop_id": 3},
+        )
+        self.assertEqual(status, 200)
+        candidate = next(
+            item for item in result["data"]["candidates"] if item["route_id"] == 1
+        )
+        self.assertEqual(candidate["stop_ids"], [1, 2, 3])
+
+        status, result = self.request_json(
+            "POST", "/api/routes/find-sequences",
+            {"start_stop_id": 3, "end_stop_id": 1},
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(result["data"]["candidates"], [])
+
+    def test_confirmed_route_estimates_are_saved_labeled_and_undone_together(self):
+        self.request_json(
+            "PUT", "/api/stops/2",
+            {"name": "Poblacion", "description": "Mapped stop; coordinates 14.0000000, 120.0000000."},
+        )
+        self.request_json(
+            "PUT", "/api/stops/4",
+            {"name": "Town Plaza", "description": "Mapped stop; coordinates 14.0100000, 120.0000000."},
+        )
+        status, result = self.request_json(
+            "POST", "/api/routes",
+            {"name": "Estimated route", "description": "", "stop_ids": [1, 2, 4],
+             "puv_types": ["jeepney"], "auto_connect": True},
+        )
+        self.assertEqual(status, 201)
+        route_id = result["data"]["id"]
+        connection = self.query(
+            "SELECT distance_source FROM connections WHERE stop_a_id = 2 AND stop_b_id = 4"
+        )[0]
+        self.assertEqual(connection["distance_source"], "estimated")
+        self.assertEqual(result["data"]["estimated_pairs"], ["Poblacion - Town Plaza"])
+
+        status, fare = self.request_json(
+            "POST", "/api/fare/calculate",
+            {"route_id": route_id, "category": "regular", "puv_type": "jeepney"},
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(fare["data"]["has_estimated_segments"])
+        self.assertEqual(fare["data"]["segments"][-1]["distance_source"], "estimated")
+
+        status, _ = self.request_json("POST", "/api/undo")
+        self.assertEqual(status, 200)
+        self.assertNotIn(route_id, routes.routes_by_id)
+        self.assertFalse(routes.graph.has_edge(2, 4))
+        self.assertFalse(self.query("SELECT id FROM connections WHERE stop_a_id = 2 AND stop_b_id = 4"))
+
+        status, _ = self.request_json("POST", "/api/redo")
+        self.assertEqual(status, 200)
+        self.assertIn(route_id, routes.routes_by_id)
+        restored = self.query(
+            "SELECT id, distance_source FROM connections WHERE stop_a_id = 2 AND stop_b_id = 4"
+        )[0]
+        self.assertEqual(restored["distance_source"], "estimated")
+        status, edited = self.request_json(
+            "PUT", f"/api/connections/{restored['id']}", {"distance_km": 4.25}
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(edited["data"]["distance_source"], "manual")
+        self.assertEqual(self.request_json("POST", "/api/undo")[0], 200)
+        restored_source = self.query(
+            "SELECT distance_source FROM connections WHERE id = ?", (restored["id"],)
+        )[0]["distance_source"]
+        self.assertEqual(restored_source, "estimated")
+
+    def test_auto_estimation_saves_route_when_coordinates_are_missing(self):
+        status, result = self.request_json(
+            "POST", "/api/routes",
+            {"name": "Unmapped route", "description": "", "stop_ids": [1, 4],
+             "puv_types": ["jeepney"], "auto_connect": True},
+        )
+        self.assertEqual(status, 201)
+        self.assertEqual(result["data"]["unconnected_pairs"], ["Santa Maria Terminal - Town Plaza"])
 
     def test_failed_crud_preserves_both_history_stacks(self):
         initial = self.history_size()
