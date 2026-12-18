@@ -37,15 +37,33 @@
 
       <nav
         id="mobile-nav"
-        class="mobile-nav-panel fixed right-0 top-0 z-60 hidden h-dvh w-[min(20rem,88vw)] opacity-0 overflow-y-auto overscroll-contain border-l border-white/15 bg-maroon-dark px-5 pb-6 pt-24 shadow-2xl backdrop-blur-xl"
+        class="mobile-nav-panel fixed right-0 top-0 z-60 hidden h-dvh w-[min(20rem,88vw)] opacity-0 overflow-y-auto overscroll-contain border-l border-border-light bg-white px-5 pb-6 pt-24 text-ink shadow-2xl"
         aria-label="Mobile navigation"
         aria-hidden="true">
-        <a href="/" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/' else '' }}">Home</a>
-        <a href="/stops" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/stops' else '' }}">Stops</a>
-        <a href="/connections" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/connections' else '' }}">Connections</a>
-        <a href="/routes" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/routes' else '' }}">Routes</a>
-        <a href="/fare" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/fare' else '' }}">Fare Calculator</a>
-        <a href="/about" class="mb-1 block rounded-md px-4 py-3 text-white no-underline transition hover:bg-white/20 {{ 'bg-white/20' if request.path == '/about' else '' }}">About</a>
+        <a href="/" class="mb-1 flex items-center gap-3 rounded-md px-4 py-3 text-ink no-underline transition hover:bg-elevated-light {{ 'bg-maroon/10 font-semibold text-maroon' if request.path == '/' else '' }}">
+          <svg class="h-5 w-5 shrink-0 text-maroon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg>
+          <span>Home</span>
+        </a>
+        <a href="/stops" class="mb-1 flex items-center gap-3 rounded-md px-4 py-3 text-ink no-underline transition hover:bg-elevated-light {{ 'bg-maroon/10 font-semibold text-maroon' if request.path == '/stops' else '' }}">
+          <svg class="h-5 w-5 shrink-0 text-maroon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/></svg>
+          <span>Stops</span>
+        </a>
+        <a href="/connections" class="mb-1 flex items-center gap-3 rounded-md px-4 py-3 text-ink no-underline transition hover:bg-elevated-light {{ 'bg-maroon/10 font-semibold text-maroon' if request.path == '/connections' else '' }}">
+          <svg class="h-5 w-5 shrink-0 text-maroon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m10 13.5 4-4M8 16l-1.5 1.5a3.5 3.5 0 0 1-5-5L6 8a3.5 3.5 0 0 1 5 0m5 0 1.5-1.5a3.5 3.5 0 0 1 5 5L18 16a3.5 3.5 0 0 1-5 0"/></svg>
+          <span>Connections</span>
+        </a>
+        <a href="/routes" class="mb-1 flex items-center gap-3 rounded-md px-4 py-3 text-ink no-underline transition hover:bg-elevated-light {{ 'bg-maroon/10 font-semibold text-maroon' if request.path == '/routes' else '' }}">
+          <svg class="h-5 w-5 shrink-0 text-maroon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 6h4a4 4 0 0 1 4 4v6M6 8v5a3 3 0 0 0 3 3h7"/></svg>
+          <span>Routes</span>
+        </a>
+        <a href="/fare" class="mb-1 flex items-center gap-3 rounded-md px-4 py-3 text-ink no-underline transition hover:bg-elevated-light {{ 'bg-maroon/10 font-semibold text-maroon' if request.path == '/fare' else '' }}">
+          <svg class="h-5 w-5 shrink-0 text-maroon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 6.5h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h.01M12 18.5h.01M16 18.5h.01"/></svg>
+          <span>Fare Calculator</span>
+        </a>
+        <a href="/about" class="mb-1 flex items-center gap-3 rounded-md px-4 py-3 text-ink no-underline transition hover:bg-elevated-light {{ 'bg-maroon/10 font-semibold text-maroon' if request.path == '/about' else '' }}">
+          <svg class="h-5 w-5 shrink-0 text-maroon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 11v5m0-8h.01"/></svg>
+          <span>About</span>
+        </a>
       </nav>
 
       <button
@@ -57,7 +75,7 @@
       <button
         id="nav-close"
         type="button"
-        class="fixed right-4 top-3 z-70 hidden h-11 w-11 items-center justify-center rounded-md text-3xl leading-none text-white transition hover:bg-white/20"
+        class="fixed right-4 top-3 z-70 hidden h-11 w-11 items-center justify-center rounded-md text-3xl leading-none text-maroon transition hover:bg-maroon/10"
         aria-label="Close navigation">&times;</button>
     </div>
   </header>
