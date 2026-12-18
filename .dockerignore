@@ -1,0 +1,14 @@
+node_modules
+__pycache__
+*.pyc
+.git
+.gitignore
+app.zip
+puv-fare-tracker-output.md
+puv-fare-tracker-output.txt
+transition
+skills-lock.json
+package.json
+package-lock.json
+instance
+.env

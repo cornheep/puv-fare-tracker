@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Connections - PUV Fare Tracker{% endblock %}
+{% block content %}
+<header class="mb-6 mt-20 border-b border-border-light pb-4">
+  <p class="mb-1 text-xs font-bold uppercase tracking-[0.2em] text-maroon">Network management</p>
+  <h1 class="page-title">Connections</h1>
+  <p class="page-copy mt-1">Set the two-way distance in kilometers between stops.</p>
+</header>
+
+<section class="panel mb-5">
+  <h2 class="panel-title mb-2" id="form-title">Add a connection</h2>
+  <form id="connection-form" novalidate>
+    <input type="hidden" id="connection-id">
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div><label class="field-label mb-1.5 mt-3 block" for="stop-a">First stop</label><select class="field-control w-full text-base" id="stop-a" required></select></div>
+      <div><label class="field-label mb-1.5 mt-3 block" for="stop-b">Second stop</label><select class="field-control w-full text-base" id="stop-b" required></select></div>
+      <div><label class="field-label mb-1.5 mt-3 block" for="distance">Distance (km)</label><input class="field-control w-full text-base" type="number" id="distance" min="0.01" max="1000" step="0.01" required></div>
+    </div>
+
+    <div class="mt-4 flex flex-wrap gap-2">
+      <button class="btn-primary cursor-pointer" type="submit" id="save-button">Add connection</button>
+      <button class="btn-secondary cursor-pointer" type="button" id="cancel-button" hidden>Cancel edit</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel mb-5">
+  <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
+    <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-maroon">Network links</p><h2 class="panel-title">All connections</h2></div>
+    <p id="empty-note" class="text-sm text-ink-muted" hidden>No connections yet. Add one above.</p>
+  </div>
+  <div class="table-shell">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th><th>First stop</th><th>Second stop</th><th>Distance (km)</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="connections-body"></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/connections.js') }}"></script>
+{% endblock %}

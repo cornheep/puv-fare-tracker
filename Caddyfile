@@ -1,0 +1,3 @@
+estribo.us.ci {
+    reverse_proxy estribo:4000
+}
