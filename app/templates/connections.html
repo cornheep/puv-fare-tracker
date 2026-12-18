@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Connections - PUV Fare Tracker{% endblock %}
 {% block content %}
-<header class="stops-page-header mb-6 mt-20 flex flex-wrap items-end justify-between gap-4 border-b border-border-light pb-4">
+<header class="stops-page-header relative z-40 mb-6 mt-20 flex flex-wrap items-end justify-between gap-4 border-b border-border-light pb-4">
   <div>
     <p class="mb-1 text-xs font-bold uppercase tracking-[0.2em] text-maroon">Network management</p>
     <h1 class="page-title">Connections</h1>
@@ -126,5 +126,5 @@
 </div>
 {% endblock %}
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/connections.js') }}"></script>
+<script src="{{ asset_url('js/connections.js') }}"></script>
 {% endblock %}

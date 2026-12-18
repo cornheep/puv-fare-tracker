@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Routes - PUV Fare Tracker{% endblock %}
 {% block content %}
-<header class="stops-page-header mb-6 mt-20 flex flex-wrap items-end justify-between gap-4 border-b border-border-light pb-4 md:flex-nowrap">
+<header class="stops-page-header relative z-40 mb-6 mt-20 flex flex-wrap items-end justify-between gap-4 border-b border-border-light pb-4 md:flex-nowrap">
   <div class="min-w-0 flex-1 md:max-w-[50%]">
     <p class="mb-1 text-xs font-bold uppercase tracking-[0.2em] text-maroon">Journey planning</p>
     <h1 class="page-title">Routes</h1>
@@ -204,6 +204,6 @@
 </div>
 {% endblock %}
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/routes.js') }}?v=20261218"></script>
+<script src="{{ asset_url('js/routes.js') }}"></script>
 {% endblock %}
 <!-- routes template end -->

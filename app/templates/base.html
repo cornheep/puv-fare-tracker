@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#7B1113">
   <title>{% block title %}PUV Fare Tracker{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='dist/output.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('dist/output.css') }}">
 </head>
 <body data-page="{{ request.path }}" class="flex min-h-screen flex-col overflow-x-clip font-sans leading-normal text-ink">
   <div id="page-preloader" class="page-preloader" aria-hidden="true">
@@ -207,7 +207,7 @@
     </div>
   </div>
 
-  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ asset_url('js/main.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
