@@ -19,8 +19,12 @@ const cancelButton = document.getElementById("cancel-button");
 const tableBody = document.getElementById("stops-body");
 const searchField = document.getElementById("stops-search");
 const stopsCount = document.getElementById("stops-count");
+const sortToggle = document.getElementById("stops-sort-toggle");
+const sortMenu = document.getElementById("stops-sort-menu");
+const sortOptions = [...document.querySelectorAll(".stops-sort-option")];
 let allStops = [];
 let editMode = false;
+let sortMode = "id";
 const MAX_CONNECTION_BADGES = 5;
 
 function renderConnectionBadges(cell) {
@@ -173,6 +177,22 @@ function startEdit(stop) {
   openModal();
 }
 
+function closeSortMenu() {
+  sortMenu.hidden = true;
+  sortToggle.setAttribute("aria-expanded", "false");
+}
+
+function setSortMode(mode) {
+  sortMode = mode;
+  sortOptions.forEach((option) => {
+    const isSelected = option.dataset.sort === sortMode;
+    option.setAttribute("aria-pressed", String(isSelected));
+  });
+  sortToggle.classList.toggle("is-active", sortMode !== "id");
+  closeSortMenu();
+  renderStops();
+}
+
 function renderStops() {
   const query = searchField.value.trim().toLocaleLowerCase();
   const stops = allStops.filter((stop) =>
@@ -180,6 +200,11 @@ function renderStops() {
       String(value).toLocaleLowerCase().includes(query)
     )
   );
+  stops.sort((first, second) => {
+    if (sortMode === "newest") return Number(second.id) - Number(first.id);
+    if (sortMode === "name") return first.name.localeCompare(second.name, undefined, { sensitivity: "base" });
+    return Number(first.id) - Number(second.id);
+  });
   tableBody.replaceChildren();
 
   if (stopsCount) {
@@ -329,6 +354,17 @@ mobileFabToggle.addEventListener("click", () => {
 
 document.addEventListener("click", (event) => {
   if (!mobileFab.contains(event.target)) closeMobileFab();
+  if (!sortToggle.contains(event.target) && !sortMenu.contains(event.target)) closeSortMenu();
+});
+
+sortToggle.addEventListener("click", () => {
+  const isOpen = sortToggle.getAttribute("aria-expanded") === "true";
+  sortMenu.hidden = isOpen;
+  sortToggle.setAttribute("aria-expanded", String(!isOpen));
+});
+
+sortOptions.forEach((option) => {
+  option.addEventListener("click", () => setSortMode(option.dataset.sort));
 });
 
 closeModalButton.addEventListener("click", closeAndReset);
@@ -341,6 +377,10 @@ modal.addEventListener("click", (event) => {
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     if (!modal.classList.contains("hidden")) closeAndReset();
+    if (!sortMenu.hidden) {
+      closeSortMenu();
+      sortToggle.focus();
+    }
     closeMobileFab();
     return;
   }
