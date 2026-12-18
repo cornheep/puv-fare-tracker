@@ -116,7 +116,7 @@ BULACAN_ROUTE_STOP_IDS = tuple(range(51, 74))
 
 def coordinates_from_description(description):
     match = re.search(
-        r"coordinates ([0-9]+\.[0-9]+), ([0-9]+\.[0-9]+)", description
+        r"coordinates (-?[0-9]+\.[0-9]+), (-?[0-9]+\.[0-9]+)", description
     )
     if match is None:
         return None
@@ -160,10 +160,14 @@ def estimated_connections(stop_ids=None):
     )
 
 
-def estimated_connection_rows():
-    """Build unique estimated connections for all provincial route sequences."""
+def estimated_connection_rows(route_ids=None):
+    """Build unique estimated connections for selected route sequences."""
     unique_connections = {}
-    for stop_ids in ESTIMATED_ROUTE_SEQUENCES.values():
+    selected_route_ids = (
+        ESTIMATED_ROUTE_SEQUENCES if route_ids is None else route_ids
+    )
+    for route_id in selected_route_ids:
+        stop_ids = ESTIMATED_ROUTE_SEQUENCES[route_id]
         for stop_a_id, stop_b_id, distance_km in estimated_connections(stop_ids):
             unique_connections[(stop_a_id, stop_b_id)] = distance_km
     return tuple(
@@ -182,6 +186,8 @@ ESTIMATED_ROUTE_SEQUENCES = {
     7: (25, 15, 18, 8, 7, 45, 9, 46, 16, 43, 2, 11, 22, 19, 6, 4, 21),
     8: (25, 31, 26, 27, 28, 29, 30, 32, 33, 34, 35, 36, 37),
 }
+
+MINIMAL_ROUTE_IDS = (1, 2, 6, 7, 8)
 
 ESTIMATED_ROUTES = (
     (
@@ -271,8 +277,8 @@ def backup_database(database_path):
 
 def reset_database(database_path, dataset="real"):
     """Replace existing rows with the selected dataset and reset its IDs."""
-    if dataset not in {"real", "estimate"}:
-        raise ValueError("dataset must be 'real' or 'estimate'.")
+    if dataset not in {"real", "estimate", "minimal"}:
+        raise ValueError("dataset must be 'real', 'estimate', or 'minimal'.")
 
     database_path = Path(database_path).expanduser().resolve()
     database_path.parent.mkdir(parents=True, exist_ok=True)
@@ -294,21 +300,26 @@ def reset_database(database_path, dataset="real"):
                 "INSERT INTO stops (id, name, description) VALUES (?, ?, ?)",
                 REAL_STOPS,
             )
-            if dataset == "estimate":
+            if dataset in {"estimate", "minimal"}:
+                route_ids = (
+                    tuple(ESTIMATED_ROUTE_SEQUENCES)
+                    if dataset == "estimate"
+                    else MINIMAL_ROUTE_IDS
+                )
                 connection.executemany(
                     "INSERT INTO connections "
                     "(stop_a_id, stop_b_id, distance_km, distance_source) "
                     "VALUES (?, ?, ?, 'estimated')",
-                    estimated_connection_rows(),
+                    estimated_connection_rows(route_ids),
                 )
                 connection.executemany(
                     "INSERT INTO routes (id, name, description) VALUES (?, ?, ?)",
-                    ESTIMATED_ROUTES,
+                    (route for route in ESTIMATED_ROUTES if route[0] in route_ids),
                 )
                 connection.executemany(
                     "INSERT INTO route_stops (route_id, stop_id, position) "
                     "VALUES (?, ?, ?)",
-                    ESTIMATED_ROUTE_STOPS,
+                    (row for row in ESTIMATED_ROUTE_STOPS if row[0] in route_ids),
                 )
     finally:
         connection.close()
@@ -319,14 +330,17 @@ def reset_database(database_path, dataset="real"):
 def prompt_for_dataset():
     print("Choose a dataset:")
     print("1. Real mapped Bulacan places/stops only; no connections or routes")
-    print("2. Estimate Route 8/9, Santa Maria local corridors, and Bulacan corridors")
+    print("2. Estimate all Route 8/9, Santa Maria, and Bulacan corridors")
+    print("3. Minimal coordinate routes: Route 8/9 and Santa Maria corridors")
     while True:
-        choice = input("Enter 1 or 2 [1]: ").strip().lower()
+        choice = input("Enter 1, 2, or 3 [1]: ").strip().lower()
         if choice in {"", "1", "real"}:
             return "real"
         if choice in {"2", "estimate"}:
             return "estimate"
-        print("Please enter 1 for real data or 2 for estimate data.")
+        if choice in {"3", "minimal"}:
+            return "minimal"
+        print("Please enter 1 for real, 2 for estimate, or 3 for minimal data.")
 
 
 def main():
@@ -336,10 +350,10 @@ def main():
     )
     parser.add_argument(
         "--dataset",
-        choices=("real", "estimate"),
+        choices=("real", "estimate", "minimal"),
         default=None,
         help="real mapped stops only, or mapped routes with estimated distances "
-        "(prompted when omitted)",
+        "(prompted when omitted); minimal keeps Route 8/9 and Santa Maria corridors",
     )
     parser.add_argument(
         "--database",
@@ -352,10 +366,15 @@ def main():
     database_path = Path(args.database).expanduser().resolve()
     if dataset == "real":
         data_summary = "mapped Santa Maria and Bulacan places/stops; no connections or routes"
-    else:
+    elif dataset == "estimate":
         data_summary = (
             "mapped OSM Route 8/9 Bulacan segments, estimated Santa Maria local "
             "corridors, and estimated Bulacan corridors with straight-line-derived distances"
+        )
+    else:
+        data_summary = (
+            "all mapped places with Route 8/9 Bulacan segments and Santa Maria local "
+            "corridors using coordinate-derived distances"
         )
     print(f"Database to reset: {database_path}")
     print(f"Selected dataset: {dataset} ({data_summary})")
@@ -372,6 +391,9 @@ def main():
     if dataset == "estimate":
         print("Inserted 8 route sequences: 2 mapped OSM segments, 3 Bulacan corridors, and 3 Santa Maria local corridors.")
         print("All corridor distances are approximate; fares are not included and routes are not official.")
+    elif dataset == "minimal":
+        print("Inserted 5 route sequences: 2 mapped OSM segments and 3 Santa Maria local corridors.")
+        print("Distances use coordinate estimates (straight-line distance x 1.25); routes are approximate, not official.")
     else:
         print("Connections and routes are empty in real mode; no distances are inferred.")
     print("OpenStreetMap contributors, ODbL 1.0: https://www.openstreetmap.org/copyright")
